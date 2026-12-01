@@ -29,9 +29,9 @@ export default async function EventsListingPage({ searchParams }: EventsPageProp
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6 sm:space-y-8">
       <div>
-        <h1 className="text-3xl font-serif font-bold text-[#191B20]">
+        <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[#191B20]">
           Campus Event Directory
         </h1>
         <p className="text-sm text-[#686C75] mt-1">

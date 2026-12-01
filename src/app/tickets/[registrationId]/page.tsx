@@ -117,7 +117,7 @@ export default async function TicketPassPage({ params }: TicketPageProps) {
   const responses = parseFullRegistrationResponses(registration);
 
   return (
-    <div className="max-w-xl mx-auto px-4 py-12 space-y-6">
+    <div className="max-w-xl mx-auto px-4 py-6 sm:py-12 space-y-5 sm:space-y-6">
       <div className="flex items-center justify-between">
         <Link
           href="/participant/dashboard"
@@ -133,8 +133,8 @@ export default async function TicketPassPage({ params }: TicketPageProps) {
       {/* Ticket Board */}
       <div className="bg-white border border-[#E5E4DF] rounded-[8px] overflow-hidden shadow-sm">
         {/* Top Header */}
-        <div className="bg-[#191B20] text-white p-6 space-y-2">
-          <div className="flex items-center justify-between">
+        <div className="bg-[#191B20] text-white p-5 sm:p-6 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-[11px] font-mono uppercase tracking-wider text-[#E5E4DF]/80">
               {event?.organizations?.name || 'Campus Event'}
             </span>
@@ -170,12 +170,12 @@ export default async function TicketPassPage({ params }: TicketPageProps) {
                 : 'Active Pass'}
             </Badge>
           </div>
-          <h1 className="text-2xl font-bold leading-snug">{event?.title}</h1>
+          <h1 className="text-xl sm:text-2xl font-bold leading-snug">{event?.title}</h1>
         </div>
 
         {/* Middle: Details */}
-        <div className="p-6 space-y-4 border-b border-dashed border-[#E5E4DF]">
-          <div className="grid grid-cols-2 gap-4 text-xs">
+        <div className="p-4 sm:p-6 space-y-4 border-b border-dashed border-[#E5E4DF]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 text-xs">
             <div>
               <span className="text-[#686C75] uppercase block font-semibold">Start Time</span>
               <span className="font-medium text-[#191B20] mt-0.5 flex items-center gap-1.5">
@@ -198,7 +198,7 @@ export default async function TicketPassPage({ params }: TicketPageProps) {
               <span className="text-[10px] font-bold text-[#686C75] uppercase tracking-wider block">
                 Submitted Registration Details:
               </span>
-              <div className="grid grid-cols-2 gap-2 text-[11px]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
                 {Object.entries(responses).map(([k, v]) => (
                   <div key={k}>
                     <span className="text-[#686C75] capitalize">{k.replace(/^q_/, '').replace(/_/g, ' ')}: </span>
@@ -227,7 +227,7 @@ export default async function TicketPassPage({ params }: TicketPageProps) {
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 text-[11px] pt-2 border-t border-[#E5E4DF]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px] pt-2 border-t border-[#E5E4DF]">
                 <div>
                   <span className="text-[#686C75] block">Registration Fee:</span>
                   <span className="font-bold text-[#191B20] text-sm flex items-center">
@@ -401,7 +401,7 @@ export default async function TicketPassPage({ params }: TicketPageProps) {
               <img
                 src={qrDataUrl}
                 alt="QR Attendance Pass"
-                className={`w-48 h-48 block ${isCancelled ? 'opacity-30 grayscale' : ''}`}
+                className={`w-44 h-44 sm:w-48 sm:h-48 block ${isCancelled ? 'opacity-30 grayscale' : ''}`}
               />
             </div>
           )}

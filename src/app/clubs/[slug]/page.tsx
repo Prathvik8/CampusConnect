@@ -108,7 +108,7 @@ export default async function PublicClubDetailPage({ params }: ClubDetailPagePro
         {/* Decorative Top Accent Bar */}
         <div className="h-3 w-full bg-gradient-to-r from-[#3457D5] via-[#2643AA] to-[#191B20]" />
 
-        <div className="p-6 sm:p-8 space-y-6">
+        <div className="p-4 sm:p-8 space-y-6">
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
             <div className="flex flex-col sm:flex-row items-start gap-5">
               {/* Club Profile Picture */}
@@ -145,14 +145,14 @@ export default async function PublicClubDetailPage({ params }: ClubDetailPagePro
                   {displayTagline}
                 </p>
 
-                <div className="flex flex-wrap items-center gap-4 text-xs text-[#686C75] pt-1">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#686C75] pt-1">
                   <span className="flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-[#3457D5]" />
+                    <MapPin className="w-3.5 h-3.5 text-[#3457D5] shrink-0" />
                     {club.institution_name || 'Global Academy of Technology, Bengaluru'}
                   </span>
                   {club.official_email && (
-                    <span className="flex items-center gap-1.5">
-                      <Mail className="w-3.5 h-3.5 text-[#3457D5]" />
+                    <span className="flex items-center gap-1.5 break-all">
+                      <Mail className="w-3.5 h-3.5 text-[#3457D5] shrink-0" />
                       {club.official_email}
                     </span>
                   )}
@@ -231,7 +231,7 @@ export default async function PublicClubDetailPage({ params }: ClubDetailPagePro
         {/* Left Column (2 spans): About Us Bio + Upcoming Events */}
         <div className="lg:col-span-2 space-y-8">
           {/* Detailed "About Us" Section */}
-          <div className="bg-white border border-[#E5E4DF] rounded-[8px] p-6 sm:p-7 space-y-4 shadow-xs">
+          <div className="bg-white border border-[#E5E4DF] rounded-[8px] p-5 sm:p-7 space-y-4 shadow-xs">
             <div className="flex items-center justify-between border-b border-[#E5E4DF] pb-3">
               <h2 className="text-lg font-serif font-bold text-[#191B20] flex items-center gap-2">
                 <FileText className="w-4 h-4 text-[#3457D5]" /> About {club.name}

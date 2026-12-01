@@ -98,7 +98,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
     new Date(rawEvent.starts_at).getTime() < Date.now();
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-10">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-12 space-y-6 sm:space-y-10">
       <Link
         href="/events"
         className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider font-semibold text-[#686C75] hover:text-[#191B20] transition-colors"
@@ -131,14 +131,35 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
           </span>
         </div>
 
-        <h1 className="text-3xl sm:text-5xl font-serif font-bold text-[#191B20] leading-tight">
+        <h1 className="text-2xl sm:text-5xl font-serif font-bold text-[#191B20] leading-tight">
           {rawEvent.title}
         </h1>
+
+        {/* Mobile Quick Registration Jump Bar */}
+        <div className="md:hidden flex items-center justify-between gap-3 p-3.5 bg-white border border-[#E5E4DF] rounded-[6px] shadow-xs">
+          <div>
+            <span className="text-[10px] uppercase font-semibold text-[#686C75] block">
+              {is_paid ? 'Admission Fee' : 'Campus Entry'}
+            </span>
+            <span className="text-base font-bold text-[#191B20]">
+              {is_paid ? `₹${price}` : 'Free'}
+            </span>
+            <span className="text-[11px] text-[#686C75] ml-2">
+              • {seatsLeft > 0 ? `${seatsLeft} seats left` : 'At capacity'}
+            </span>
+          </div>
+          <a
+            href="#register-card"
+            className="inline-flex items-center justify-center px-3.5 py-2 rounded-[4px] bg-[#3457D5] text-white text-xs font-semibold uppercase tracking-wider shrink-0"
+          >
+            {isRegistered ? 'View Pass ↓' : isWaitlisted ? 'Waitlist ↓' : 'Register ↓'}
+          </a>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
         {/* Left: Event Details & Description */}
-        <div className="md:col-span-2 space-y-8">
+        <div className="md:col-span-2 space-y-6 sm:space-y-8">
           {rawEvent.poster_path && (
             <div className="rounded-[8px] overflow-hidden border border-[#E5E4DF] bg-white shadow-xs">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -150,7 +171,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
             </div>
           )}
 
-          <div className="p-6 bg-white border border-[#E5E4DF] rounded-[6px] grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-[#191B20]">
+          <div className="p-4 sm:p-6 bg-white border border-[#E5E4DF] rounded-[6px] grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-[#191B20]">
             <div className="flex items-start gap-3">
               <Calendar className="w-4 h-4 text-[#3457D5] shrink-0 mt-0.5" />
               <div>
@@ -170,7 +191,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
             </div>
           </div>
 
-          <div className="bg-white border border-[#E5E4DF] rounded-[6px] p-6 space-y-4">
+          <div className="bg-white border border-[#E5E4DF] rounded-[6px] p-4 sm:p-6 space-y-4">
             <h2 className="text-lg font-semibold text-[#191B20]">About this event</h2>
             <div className="text-sm text-[#191B20]/80 leading-relaxed whitespace-pre-line">
               {clean_description || rawEvent.description}
@@ -190,8 +211,8 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
           )}
 
           {hostOrg && (
-            <div className="bg-[#F7F6F2] border border-[#E5E4DF] rounded-[6px] p-5 space-y-2">
-              <div className="flex items-center justify-between">
+            <div className="bg-[#F7F6F2] border border-[#E5E4DF] rounded-[6px] p-4 sm:p-5 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Building className="w-4 h-4 text-[#3457D5]" />
                   <span className="text-xs font-semibold uppercase tracking-wider text-[#191B20]">
@@ -217,8 +238,8 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
         </div>
 
         {/* Right: Registration Card */}
-        <div className="space-y-6">
-          <div className="bg-white border border-[#E5E4DF] rounded-[6px] p-6 space-y-5 sticky top-24 shadow-[0_2px_4px_rgba(0,0,0,0.02)]">
+        <div id="register-card" className="space-y-6 scroll-mt-24">
+          <div className="bg-white border border-[#E5E4DF] rounded-[6px] p-5 sm:p-6 space-y-5 md:sticky md:top-24 shadow-[0_2px_4px_rgba(0,0,0,0.02)]">
             <div className="flex items-center justify-between pb-3 border-b border-[#E5E4DF]">
               <span className="text-xs uppercase font-semibold text-[#686C75]">Pass Price</span>
               {is_paid ? (

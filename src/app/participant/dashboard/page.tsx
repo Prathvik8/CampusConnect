@@ -113,14 +113,14 @@ export default async function ParticipantDashboardPage() {
   const attendedCount = registrations?.filter((r) => Boolean(getCheckin(r))).length || 0;
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-10">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8 sm:space-y-10">
       {/* Header Profile */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5E4DF] pb-6">
         <div className="space-y-1">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-[#E9EDFF] text-[#3457D5] text-xs font-semibold uppercase tracking-wider">
             <User className="w-3.5 h-3.5" /> Participant Passbook
           </div>
-          <h1 className="text-3xl font-serif font-bold text-[#191B20]">
+          <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[#191B20] break-words">
             Welcome, {profile?.full_name || user.email}
           </h1>
           <p className="text-sm text-[#686C75]">
@@ -130,7 +130,7 @@ export default async function ParticipantDashboardPage() {
 
         <Link
           href="/events"
-          className="inline-flex items-center gap-2 bg-[#3457D5] hover:bg-[#2643AA] text-white text-xs font-semibold uppercase tracking-wider px-4 py-2.5 rounded-[4px] transition-colors"
+          className="inline-flex items-center justify-center gap-2 bg-[#3457D5] hover:bg-[#2643AA] text-white text-xs font-semibold uppercase tracking-wider px-4 py-2.5 rounded-[4px] transition-colors w-full sm:w-auto shrink-0"
         >
           <Compass className="w-4 h-4" /> Discover Events
         </Link>
@@ -189,7 +189,7 @@ export default async function ParticipantDashboardPage() {
               return (
                 <div
                   key={reg.id}
-                  className="bg-white border border-[#E5E4DF] rounded-[6px] p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs hover:border-[#3457D5] transition-colors"
+                  className="bg-white border border-[#E5E4DF] rounded-[6px] p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs hover:border-[#3457D5] transition-colors"
                 >
                   <div className="space-y-1.5 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
@@ -360,7 +360,7 @@ export default async function ParticipantDashboardPage() {
               return (
                 <div
                   key={reg.id}
-                  className="bg-[#FAFAFA] border border-[#E5E4DF] rounded-[6px] p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+                  className="bg-[#FAFAFA] border border-[#E5E4DF] rounded-[6px] p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
                 >
                   <div className="space-y-1.5 flex-1">
                     <div className="flex flex-wrap items-center gap-2">

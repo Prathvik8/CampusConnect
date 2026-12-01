@@ -44,8 +44,8 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="max-w-md mx-auto px-4 py-16">
-      <div className="bg-white border border-[#E5E4DF] rounded-[8px] p-8 space-y-6 shadow-xs">
+    <div className="max-w-md mx-auto px-4 py-8 sm:py-16">
+      <div className="bg-white border border-[#E5E4DF] rounded-[8px] p-5 sm:p-8 space-y-6 shadow-xs">
         <div className="space-y-1">
           <h1 className="text-2xl font-serif font-bold text-[#191B20]">
             Create your account

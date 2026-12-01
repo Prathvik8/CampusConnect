@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Calendar, Compass, LayoutDashboard, User, Shield, Users, LogOut, Building2, RotateCcw, IndianRupee, CreditCard, QrCode } from 'lucide-react';
+import { Calendar, Compass, LayoutDashboard, User, Shield, Users, LogOut, Building2, RotateCcw, IndianRupee, CreditCard, QrCode, Menu, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { createClient } from '@/lib/supabase/client';
 import { useEffect, useMemo, useState } from 'react';
@@ -14,6 +14,7 @@ export function Navigation() {
   const [user, setUser] = useState<SupabaseUser | null>(null);
   const [role, setRole] = useState<UserRole>('participant');
   const [loading, setLoading] = useState(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const supabase = useMemo(() => createClient(), []);
 
   useEffect(() => {
@@ -87,7 +88,7 @@ export function Navigation() {
               <span className="font-semibold text-base tracking-tight text-[#191B20] leading-none">
                 Campus<span className="text-[#3457D5]">Connect</span>
               </span>
-              <span className="text-[10px] uppercase font-semibold text-[#686C75] tracking-wider mt-0.5">
+              <span className="text-[10px] uppercase font-semibold text-[#686C75] tracking-wider mt-0.5 hidden sm:block">
                 Global Academy of Technology
               </span>
             </div>
@@ -198,15 +199,16 @@ export function Navigation() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           {loading ? (
             <div className="w-20 h-8 bg-[#E5E4DF]/50 rounded animate-pulse" />
           ) : user ? (
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2 sm:gap-2.5">
               <Link
                 href="/profile"
+                onClick={() => setMobileMenuOpen(false)}
                 className={cn(
-                  'text-xs font-medium text-[#191B20] hover:text-[#3457D5] flex items-center gap-1.5 px-2.5 py-1 rounded transition-colors',
+                  'text-xs font-medium text-[#191B20] hover:text-[#3457D5] flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded transition-colors',
                   pathname === '/profile'
                     ? 'bg-white text-[#3457D5] font-semibold shadow-xs'
                     : 'hover:bg-white'
@@ -240,23 +242,122 @@ export function Navigation() {
               </button>
             </div>
           ) : (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <Link
                 href="/login"
-                className="text-xs font-semibold uppercase tracking-wider text-[#191B20] hover:text-[#3457D5] px-3 py-1.5 transition-colors"
+                onClick={() => setMobileMenuOpen(false)}
+                className="text-xs font-semibold uppercase tracking-wider text-[#191B20] hover:text-[#3457D5] px-2.5 sm:px-3 py-1.5 transition-colors"
               >
                 Sign In
               </Link>
               <Link
                 href="/signup"
-                className="inline-flex items-center justify-center text-xs font-semibold uppercase tracking-wider bg-[#3457D5] hover:bg-[#2643AA] text-white px-3.5 py-2 rounded-[4px] transition-colors"
+                onClick={() => setMobileMenuOpen(false)}
+                className="hidden sm:inline-flex items-center justify-center text-xs font-semibold uppercase tracking-wider bg-[#3457D5] hover:bg-[#2643AA] text-white px-3.5 py-2 rounded-[4px] transition-colors"
+              >
+                Join Campus
+              </Link>
+            </div>
+          )}
+
+          {/* Mobile Menu Toggle for normal users (guests and students) */}
+          {(!user || role === 'participant') && (
+            <button
+              type="button"
+              suppressHydrationWarning
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileMenuOpen}
+              className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-[4px] border border-[#E5E4DF] bg-white text-[#191B20] hover:bg-[#F7F6F2] transition-colors"
+            >
+              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Mobile Navigation Drawer for normal users */}
+      {mobileMenuOpen && (!user || role === 'participant') && (
+        <div className="md:hidden border-t border-[#E5E4DF] bg-[#F7F6F2] px-4 py-3 space-y-1 shadow-sm">
+          <Link
+            href="/events"
+            onClick={() => setMobileMenuOpen(false)}
+            className={cn(
+              'flex items-center gap-2.5 px-3 py-2.5 rounded-[4px] text-sm font-medium transition-colors',
+              pathname.startsWith('/events')
+                ? 'bg-white text-[#3457D5] font-semibold'
+                : 'text-[#191B20] hover:bg-white'
+            )}
+          >
+            <Compass className="w-4 h-4 text-[#3457D5]" />
+            Discover Events
+          </Link>
+
+          <Link
+            href="/clubs"
+            onClick={() => setMobileMenuOpen(false)}
+            className={cn(
+              'flex items-center gap-2.5 px-3 py-2.5 rounded-[4px] text-sm font-medium transition-colors',
+              pathname.startsWith('/clubs')
+                ? 'bg-white text-[#3457D5] font-semibold'
+                : 'text-[#191B20] hover:bg-white'
+            )}
+          >
+            <Building2 className="w-4 h-4 text-[#3457D5]" />
+            Campus Clubs
+          </Link>
+
+          {user && role === 'participant' && (
+            <>
+              <Link
+                href="/participant/dashboard"
+                onClick={() => setMobileMenuOpen(false)}
+                className={cn(
+                  'flex items-center gap-2.5 px-3 py-2.5 rounded-[4px] text-sm font-medium transition-colors',
+                  pathname.startsWith('/participant')
+                    ? 'bg-white text-[#3457D5] font-semibold'
+                    : 'text-[#191B20] hover:bg-white'
+                )}
+              >
+                <Calendar className="w-4 h-4 text-[#3457D5]" />
+                My Passes
+              </Link>
+              <Link
+                href="/profile"
+                onClick={() => setMobileMenuOpen(false)}
+                className={cn(
+                  'flex items-center gap-2.5 px-3 py-2.5 rounded-[4px] text-sm font-medium transition-colors',
+                  pathname === '/profile'
+                    ? 'bg-white text-[#3457D5] font-semibold'
+                    : 'text-[#191B20] hover:bg-white'
+                )}
+              >
+                <User className="w-4 h-4 text-[#3457D5]" />
+                Profile Settings
+              </Link>
+            </>
+          )}
+
+          {!user && (
+            <div className="pt-2 mt-2 border-t border-[#E5E4DF] grid grid-cols-2 gap-2">
+              <Link
+                href="/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-center py-2.5 rounded-[4px] border border-[#E5E4DF] bg-white text-xs font-semibold uppercase tracking-wider text-[#191B20]"
+              >
+                Sign In
+              </Link>
+              <Link
+                href="/signup"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-center py-2.5 rounded-[4px] bg-[#3457D5] text-xs font-semibold uppercase tracking-wider text-white"
               >
                 Join Campus
               </Link>
             </div>
           )}
         </div>
-      </div>
+      )}
     </header>
   );
 }

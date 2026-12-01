@@ -66,8 +66,8 @@ export function SearchFilterBar({
         </button>
       </form>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs uppercase font-semibold tracking-wider text-[#686C75] mr-1">
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap">
+        <span className="text-xs uppercase font-semibold tracking-wider text-[#686C75] mr-1 shrink-0">
           Categories:
         </span>
         {CATEGORIES.map((cat) => {
@@ -78,7 +78,7 @@ export function SearchFilterBar({
               key={cat}
               onClick={() => handleCategoryChange(cat)}
               className={cn(
-                'px-3 py-1 rounded-[4px] text-xs font-medium transition-colors border',
+                'px-3 py-1.5 rounded-[4px] text-xs font-medium transition-colors border shrink-0 whitespace-nowrap',
                 isActive
                   ? 'bg-[#191B20] text-white border-[#191B20]'
                   : 'bg-white text-[#686C75] border-[#E5E4DF] hover:border-[#191B20]'

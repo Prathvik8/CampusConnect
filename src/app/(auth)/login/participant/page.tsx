@@ -58,7 +58,7 @@ export default function ParticipantLoginPage() {
         <ArrowLeft className="w-3.5 h-3.5" /> Back to portal options
       </Link>
 
-      <div className="bg-white border border-[#E5E4DF] rounded-[8px] p-8 space-y-6 shadow-xs">
+      <div className="bg-white border border-[#E5E4DF] rounded-[8px] p-5 sm:p-8 space-y-6 shadow-xs">
         <div className="flex items-center gap-3 border-b border-[#E5E4DF] pb-4">
           <div className="w-10 h-10 rounded bg-[#E9EDFF] flex items-center justify-center text-[#3457D5]">
             <User className="w-5 h-5" />

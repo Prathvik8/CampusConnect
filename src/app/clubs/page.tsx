@@ -95,14 +95,14 @@ export default async function PublicClubsListingPage({ searchParams }: ClubsList
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-10">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8 sm:space-y-10">
       {/* Page Header Hero */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#E5E4DF] pb-8">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 sm:gap-6 border-b border-[#E5E4DF] pb-6 sm:pb-8">
         <div className="space-y-2">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-[#E9EDFF] text-[#3457D5] text-xs font-semibold uppercase tracking-wider">
             <Building2 className="w-3.5 h-3.5" /> Campus Societies & Guilds
           </div>
-          <h1 className="text-3xl sm:text-4xl font-serif font-bold text-[#191B20]">
+          <h1 className="text-2xl sm:text-4xl font-serif font-bold text-[#191B20]">
             Explore Campus Clubs
           </h1>
           <p className="text-sm text-[#686C75] max-w-2xl leading-relaxed">
