@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
         '127.0.0.1:3000',
         'localhost',
         '127.0.0.1',
+        '*.vercel.app',
         '*.devtunnels.ms',
         '*.inc1.devtunnels.ms',
         'llgg7bq0-3000.inc1.devtunnels.ms',
