@@ -16,6 +16,8 @@ export default function SignupPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [resendMessage, setResendMessage] = useState<string | null>(null);
 
   const supabase = createClient();
 
@@ -23,24 +25,63 @@ export default function SignupPage() {
     e.preventDefault();
     setLoading(true);
     setError(null);
+    setResendMessage(null);
 
-    const { error } = await supabase.auth.signUp({
-      email,
+    const normalizedEmail = email.trim().toLowerCase();
+    const emailRedirectTo = `${window.location.origin}/auth/callback?next=/participant/dashboard`;
+
+    const { data, error: signUpError } = await supabase.auth.signUp({
+      email: normalizedEmail,
       password,
       options: {
+        emailRedirectTo,
         data: {
-          full_name: fullName,
+          full_name: fullName.trim(),
         },
       },
     });
 
-    if (error) {
-      setError(error.message);
+    if (signUpError) {
+      setError(signUpError.message);
       setLoading(false);
-    } else {
-      setSuccess(true);
-      setLoading(false);
+      return;
     }
+
+    // Supabase returns an empty identities array when an email is already registered
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      setError('An account with this email already exists. Please sign in or use Forgot Password.');
+      setLoading(false);
+      return;
+    }
+
+    // If "Confirm email" is disabled in Supabase, a session is returned immediately
+    if (data.session) {
+      router.push('/participant/dashboard');
+      router.refresh();
+      return;
+    }
+
+    setSuccess(true);
+    setLoading(false);
+  };
+
+  const handleResendConfirmation = async () => {
+    setResending(true);
+    setResendMessage(null);
+    setError(null);
+    const { error: resendErr } = await supabase.auth.resend({
+      type: 'signup',
+      email: email.trim().toLowerCase(),
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth/callback?next=/participant/dashboard`,
+      },
+    });
+    if (resendErr) {
+      setError(resendErr.message);
+    } else {
+      setResendMessage('Confirmation email resent! Check your inbox and spam folder.');
+    }
+    setResending(false);
   };
 
   return (
@@ -62,17 +103,31 @@ export default function SignupPage() {
         )}
 
         {success ? (
-          <div className="p-4 bg-[#E8F5EE] border border-[#B7E2CD] rounded text-xs text-[#287A54] space-y-2">
-            <p className="font-semibold">Account created successfully!</p>
+          <div className="p-4 bg-[#E8F5EE] border border-[#B7E2CD] rounded text-xs text-[#287A54] space-y-3">
+            <p className="font-semibold">Confirmation email sent!</p>
             <p>
-              Please check your email to verify your address if email confirmation is enabled, or proceed to sign in.
+              We sent a verification link to <span className="font-semibold">{email.trim().toLowerCase()}</span>. Click the link in your inbox (or spam folder) to activate your account.
             </p>
-            <Link
-              href="/login"
-              className="inline-block mt-2 font-semibold text-[#3457D5] hover:underline"
-            >
-              Go to Sign In &rarr;
-            </Link>
+            {resendMessage && (
+              <p className="font-medium text-[#1F5E40]">{resendMessage}</p>
+            )}
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                isLoading={resending}
+                onClick={handleResendConfirmation}
+              >
+                Resend Email
+              </Button>
+              <Link
+                href="/login/participant"
+                className="font-semibold text-[#3457D5] hover:underline"
+              >
+                Go to Sign In &rarr;
+              </Link>
+            </div>
           </div>
         ) : (
           <form onSubmit={handleSignUp} className="space-y-4">

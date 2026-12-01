@@ -107,15 +107,25 @@ export default function ClubLoginPage() {
             required
           />
 
-          <Input
-            id="password"
-            type="password"
-            label="Operator Password"
-            placeholder="••••••••"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
+          <div className="space-y-1.5">
+            <Input
+              id="password"
+              type="password"
+              label="Operator Password"
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+            <div className="flex justify-end">
+              <Link
+                href="/forgot-password?portal=club"
+                className="text-xs font-medium text-[#287A54] hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
+          </div>
 
           <Button type="submit" variant="primary" isLoading={loading} className="w-full bg-[#191B20] hover:bg-[#32363E]">
             Sign In to Club Workspace

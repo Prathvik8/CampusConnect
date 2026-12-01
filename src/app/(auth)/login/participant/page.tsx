@@ -90,15 +90,25 @@ export default function ParticipantLoginPage() {
             required
           />
 
-          <Input
-            id="password"
-            type="password"
-            label="Password"
-            placeholder="••••••••"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
+          <div className="space-y-1.5">
+            <Input
+              id="password"
+              type="password"
+              label="Password"
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+            <div className="flex justify-end">
+              <Link
+                href="/forgot-password?portal=participant"
+                className="text-xs font-medium text-[#3457D5] hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
+          </div>
 
           <Button type="submit" variant="primary" isLoading={loading} className="w-full">
             Sign In to Attendee Portal
