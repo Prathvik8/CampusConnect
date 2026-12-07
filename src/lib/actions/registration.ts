@@ -9,6 +9,7 @@ import {
   createWaitlistTokenHash,
   getWaitlistQueuePosition,
   parseFullRegistrationResponses,
+  getRegistrationWindowState,
 } from '@/lib/eventOperationsHelper';
 import {
   sendRegistrationConfirmationEmail,
@@ -118,12 +119,9 @@ export async function registerForEventAction(formData: FormData): Promise<Regist
     return { success: false, message: 'Event is not open for registration.' };
   }
 
-  if (event.registration_deadline && new Date() > new Date(event.registration_deadline)) {
-    return { success: false, message: 'Registration deadline has passed.' };
-  }
-
-  if (new Date() > new Date(event.starts_at)) {
-    return { success: false, message: 'Event has already started.' };
+  const regWindow = getRegistrationWindowState(event);
+  if (regWindow.isClosed) {
+    return { success: false, message: regWindow.reason || 'Registration is closed.' };
   }
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';

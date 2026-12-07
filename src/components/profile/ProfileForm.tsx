@@ -10,6 +10,7 @@ import { Check, Copy, User, Mail, Shield, Save, CheckCircle2 } from 'lucide-reac
 interface ProfileFormProps {
   initialName: string;
   email: string;
+  usn?: string;
   userId: string;
   role: string;
   createdAt: string;
@@ -18,6 +19,7 @@ interface ProfileFormProps {
 export function ProfileForm({
   initialName,
   email,
+  usn,
   userId,
   role,
   createdAt,
@@ -117,6 +119,21 @@ export function ProfileForm({
             Email address is tied to your institutional authentication credentials.
           </p>
         </div>
+
+        {/* USN (if registered with one) */}
+        {usn && (
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-[#191B20] flex items-center gap-1.5">
+              <User className="w-3.5 h-3.5 text-[#3457D5]" /> University Seat Number (USN)
+            </label>
+            <Input
+              type="text"
+              value={usn}
+              disabled
+              className="bg-[#F7F6F2]/70 font-mono text-sm text-[#191B20] cursor-not-allowed"
+            />
+          </div>
+        )}
 
         {/* User UUID */}
         <div className="space-y-1.5">

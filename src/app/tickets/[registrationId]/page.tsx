@@ -395,7 +395,7 @@ export default async function TicketPassPage({ params }: TicketPageProps) {
                 </div>
               )}
             </div>
-          ) : (
+          ) : qrDataUrl ? (
             <div className="p-3 bg-white border border-[#E5E4DF] rounded-[6px] shadow-xs">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -404,7 +404,7 @@ export default async function TicketPassPage({ params }: TicketPageProps) {
                 className={`w-44 h-44 sm:w-48 sm:h-48 block ${isCancelled ? 'opacity-30 grayscale' : ''}`}
               />
             </div>
-          )}
+          ) : null}
 
           <div className="space-y-1">
             <p className="text-xs font-semibold text-[#191B20] uppercase tracking-wider">

@@ -11,6 +11,7 @@ export default function SignupPage() {
   const router = useRouter();
 
   const [fullName, setFullName] = useState('');
+  const [usn, setUsn] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -28,6 +29,14 @@ export default function SignupPage() {
     setResendMessage(null);
 
     const normalizedEmail = email.trim().toLowerCase();
+    const normalizedUsn = usn.trim().toUpperCase();
+
+    if (!/^1GA[0-9A-Z]{7}$/.test(normalizedUsn)) {
+      setError('Please enter a valid USN in the format 1GAXXXXXXX (e.g., 1GA24CS194).');
+      setLoading(false);
+      return;
+    }
+
     const emailRedirectTo = `${window.location.origin}/auth/callback?next=/participant/dashboard`;
 
     const { data, error: signUpError } = await supabase.auth.signUp({
@@ -37,6 +46,7 @@ export default function SignupPage() {
         emailRedirectTo,
         data: {
           full_name: fullName.trim(),
+          usn: normalizedUsn,
         },
       },
     });
@@ -86,7 +96,7 @@ export default function SignupPage() {
 
   return (
     <div className="max-w-md mx-auto px-4 py-8 sm:py-16">
-      <div className="bg-white border border-[#E5E4DF] rounded-[8px] p-5 sm:p-8 space-y-6 shadow-xs">
+      <div className="bg-white/80 backdrop-blur-xl border border-white/65 rounded-[12px] p-5 sm:p-8 space-y-6 shadow-[0_20px_50px_rgba(15,23,42,0.24)]">
         <div className="space-y-1">
           <h1 className="text-2xl font-serif font-bold text-[#191B20]">
             Create your account
@@ -138,6 +148,19 @@ export default function SignupPage() {
               placeholder="Alex Rivers"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
+              required
+            />
+
+            <Input
+              id="usn"
+              type="text"
+              label="USN (1GAXXXXXXX)"
+              placeholder="1GA24CS194"
+              value={usn}
+              onChange={(e) => setUsn(e.target.value.toUpperCase())}
+              maxLength={10}
+              pattern="1GA[0-9A-Za-z]{7}"
+              title="Enter your 10-character GAT USN starting with 1GA (e.g. 1GA24CS194)"
               required
             />
 

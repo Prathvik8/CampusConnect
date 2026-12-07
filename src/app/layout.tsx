@@ -1,10 +1,15 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { Navigation } from '@/components/navigation/Navigation';
+import { DeveloperFooterCredit } from '@/components/DeveloperBadge';
 
 export const metadata: Metadata = {
   title: 'CampusConnect — Global Academy of Technology, Bengaluru',
   description: 'Official event operations, student ticketing, and verified gate attendance for Global Academy of Technology, Bengaluru.',
+  authors: [{ name: 'Prathvik Shetty', url: 'https://github.com/Prathvik8' }],
+  icons: {
+    icon: '/images/gat-logo.png',
+  },
 };
 
 export default function RootLayout({
@@ -19,13 +24,25 @@ export default function RootLayout({
         <main className="flex-1">
           {children}
         </main>
-        <footer className="border-t border-[#E5E4DF] bg-white py-10 mt-20">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#686C75]">
-            <div className="flex items-center gap-2">
-              <span className="font-semibold text-[#191B20]">CampusConnect</span>
-              <span>— Global Academy of Technology, Bengaluru</span>
+        <footer className="border-t border-[#E5E4DF] bg-white py-8 sm:py-10 mt-20">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 text-xs text-[#686C75]">
+            <div className="flex items-center gap-3">
+              <img
+                src="/images/gat-logo.png"
+                alt="Global Academy of Technology Logo"
+                className="h-9 w-auto rounded-[4px] bg-white p-0.5 border border-[#E5E4DF] object-contain shrink-0"
+              />
+              <div className="space-y-0.5">
+                <div>
+                  <span className="font-semibold text-[#191B20]">CampusConnect</span>
+                  <span> — Global Academy of Technology, Bengaluru</span>
+                </div>
+                <p className="text-[11px] text-[#686C75]">
+                  Database-enforced registration limits &amp; verified attendance.
+                </p>
+              </div>
             </div>
-            <p>Database-enforced registration limits & verified attendance.</p>
+            <DeveloperFooterCredit />
           </div>
         </footer>
       </body>

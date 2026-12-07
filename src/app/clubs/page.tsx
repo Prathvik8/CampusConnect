@@ -42,7 +42,9 @@ export default async function PublicClubsListingPage({ searchParams }: ClubsList
   ]);
   const adminClient = createAdminClient();
 
-  let isAdmin = (user?.user_metadata?.role || user?.role) === 'admin';
+  const initialRole = user?.user_metadata?.role || user?.role;
+  let isAdmin = initialRole === 'admin';
+  let isClub = initialRole === 'club';
   let userClubIds: string[] = [];
 
   if (user) {
@@ -54,7 +56,9 @@ export default async function PublicClubsListingPage({ searchParams }: ClubsList
       adminClient.from('organization_members').select('organization_id').eq('user_id', user.id),
     ]);
 
-    isAdmin = prof?.role === 'admin';
+    const resolvedRole = prof?.role || initialRole || 'participant';
+    isAdmin = resolvedRole === 'admin';
+    isClub = resolvedRole === 'club';
     if (memberRows) {
       userClubIds = memberRows.map((m) => m.organization_id);
     }
@@ -120,7 +124,7 @@ export default async function PublicClubsListingPage({ searchParams }: ClubsList
             </Link>
           )}
 
-          {user && (
+          {isClub && (
             <Link
               href="/club/dashboard"
               className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider bg-[#3457D5] hover:bg-[#2643AA] text-white px-4 py-2.5 rounded-[4px] transition-colors shadow-xs"
@@ -244,7 +248,7 @@ export default async function PublicClubsListingPage({ searchParams }: ClubsList
                   {/* Card Header: Profile Picture + Category/Status Badges */}
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-[8px] border border-[#E5E4DF] overflow-hidden bg-[#F7F6F2] flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+                      <div className="w-12 h-12 rounded-full border border-[#E5E4DF] overflow-hidden bg-[#F7F6F2] flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
                         {photoUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img

@@ -21,6 +21,7 @@ import { getFastServerUser } from '@/lib/supabase/auth-fast';
 import { getCachedPublishedEvents, getCachedActiveClubs } from '@/lib/data/cache';
 import { EventCard } from '@/components/events/EventCard';
 import { Badge } from '@/components/ui/badge';
+import { DeveloperSpotlight } from '@/components/DeveloperBadge';
 import { formatDate } from '@/lib/utils';
 import { isEventCompleted } from '@/lib/eventOperationsHelper';
 import type { Event } from '@/types/database';
@@ -776,7 +777,7 @@ export default async function HomePage() {
                   className="p-5 bg-white border border-[#E5E4DF] rounded-[8px] hover:border-[#3457D5] transition-all group space-y-3 shadow-xs"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-[6px] border border-[#E5E4DF] overflow-hidden bg-[#F7F6F2] flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-full border border-[#E5E4DF] overflow-hidden bg-[#F7F6F2] flex items-center justify-center shrink-0">
                       {prof.profile_photo_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
@@ -825,36 +826,65 @@ export default async function HomePage() {
   return (
     <div className="space-y-12 sm:space-y-20 pb-12 sm:pb-16">
       {/* 1. Hero Section */}
-      <section className="pt-10 sm:pt-24 max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="max-w-3xl space-y-5 sm:space-y-6">
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-[#E9EDFF] text-[#3457D5] text-[11px] sm:text-xs font-semibold tracking-wide uppercase">
-            <Sparkles className="w-3.5 h-3.5 shrink-0" />
-            Global Academy of Technology, Bengaluru • Campus Operations
+      <section className="pt-10 sm:pt-20 max-w-6xl mx-auto px-4 sm:px-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <div className="lg:col-span-7 space-y-5 sm:space-y-6">
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-[#E9EDFF] text-[#3457D5] text-[11px] sm:text-xs font-semibold tracking-wide uppercase">
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+              Global Academy of Technology, Bengaluru • Campus Operations
+            </div>
+
+            <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-serif tracking-tight text-[#191B20] leading-[1.12]">
+              Find your next campus experience.
+            </h1>
+
+            <p className="text-base sm:text-lg text-[#686C75] leading-relaxed max-w-2xl">
+              Official event operations and student ticketing for Global Academy of Technology, Bengaluru.
+              Database-enforced registration rules, guaranteed capacity limits, and instant QR gate verification for campus clubs and societies.
+            </p>
+
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-2">
+              <Link
+                href="/events"
+                className="inline-flex items-center justify-center gap-2 bg-[#3457D5] hover:bg-[#2643AA] text-white font-medium px-5 py-3 rounded-[6px] text-sm transition-colors w-full sm:w-auto"
+              >
+                Explore Published Events
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/clubs"
+                className="inline-flex items-center justify-center gap-2 border border-[#E5E4DF] bg-white hover:bg-[#F7F6F2] text-[#191B20] font-medium px-5 py-3 rounded-[6px] text-sm transition-colors w-full sm:w-auto"
+              >
+                Explore Campus Clubs
+              </Link>
+            </div>
           </div>
 
-          <h1 className="text-3xl sm:text-6xl font-serif tracking-tight text-[#191B20] leading-[1.12]">
-            Find your next campus experience.
-          </h1>
-
-          <p className="text-base sm:text-lg text-[#686C75] leading-relaxed max-w-2xl">
-            Official event operations and student ticketing for Global Academy of Technology, Bengaluru.
-            Database-enforced registration rules, guaranteed capacity limits, and instant QR gate verification for campus clubs and societies.
-          </p>
-
-          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-2">
-            <Link
-              href="/events"
-              className="inline-flex items-center justify-center gap-2 bg-[#3457D5] hover:bg-[#2643AA] text-white font-medium px-5 py-3 rounded-[6px] text-sm transition-colors w-full sm:w-auto"
-            >
-              Explore Published Events
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-            <Link
-              href="/clubs"
-              className="inline-flex items-center justify-center gap-2 border border-[#E5E4DF] bg-white hover:bg-[#F7F6F2] text-[#191B20] font-medium px-5 py-3 rounded-[6px] text-sm transition-colors w-full sm:w-auto"
-            >
-              Explore Campus Clubs
-            </Link>
+          <div className="lg:col-span-5">
+            <div className="bg-white border border-[#E5E4DF] rounded-[10px] overflow-hidden shadow-sm">
+              <div className="aspect-[4/3] w-full overflow-hidden bg-[#F7F6F2]">
+                <img
+                  src="/images/gat-campus.png"
+                  alt="Global Academy of Technology Campus, Bengaluru"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="px-4 py-3 flex items-center justify-between gap-3 border-t border-[#E5E4DF] bg-white">
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-[#191B20] truncate">
+                    Global Academy of Technology
+                  </p>
+                  <p className="text-[11px] text-[#686C75] truncate">
+                    Bengaluru • Autonomous Institute, Affiliated to VTU
+                  </p>
+                </div>
+                <img
+                  src="/images/gat-logo.png"
+                  alt="GAT Emblem"
+                  className="h-8 w-auto object-contain shrink-0"
+                />
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -1007,6 +1037,9 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* 4. Developer Spotlight */}
+      <DeveloperSpotlight />
     </div>
   );
 }

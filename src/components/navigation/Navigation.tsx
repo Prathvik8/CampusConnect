@@ -81,9 +81,11 @@ export function Navigation() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         <div className="flex items-center gap-8">
           <Link href="/" className="flex items-center gap-2.5 group">
-            <span className="w-8 h-8 rounded bg-[#3457D5] flex items-center justify-center text-white font-bold text-sm tracking-tight shadow-sm">
-              GAT
-            </span>
+            <img
+              src="/images/gat-logo.png"
+              alt="Global Academy of Technology Logo"
+              className="h-9 w-auto rounded-[4px] bg-white p-0.5 border border-[#E5E4DF] object-contain shrink-0 shadow-xs"
+            />
             <div className="flex flex-col">
               <span className="font-semibold text-base tracking-tight text-[#191B20] leading-none">
                 Campus<span className="text-[#3457D5]">Connect</span>

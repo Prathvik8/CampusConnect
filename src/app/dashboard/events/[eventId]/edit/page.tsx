@@ -2,6 +2,7 @@ import { redirect, notFound } from 'next/navigation';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getFastServerUser } from '@/lib/supabase/auth-fast';
 import { parseEventOperations, getRegistrationPaymentDetails } from '@/lib/eventOperationsHelper';
+import { formatDateTimeForInput } from '@/lib/utils';
 import { EditEventForm } from '@/components/events/EditEventForm';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
@@ -36,17 +37,9 @@ export default async function EditEventPage({ params }: EditEventPageProps) {
     return details.payment_status === 'paid';
   });
 
-  // 2. Format datetimes for datetime-local inputs (YYYY-MM-DDTHH:mm)
-  const formatForInput = (isoString: string | null) => {
-    if (!isoString) return '';
-    const d = new Date(isoString);
-    const pad = (n: number) => n.toString().padStart(2, '0');
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  };
-
-  const startsAtDefault = formatForInput(event.starts_at);
-  const endsAtDefault = formatForInput(event.ends_at);
-  const deadlineDefault = formatForInput(event.registration_deadline);
+  const startsAtDefault = formatDateTimeForInput(event.starts_at);
+  const endsAtDefault = formatDateTimeForInput(event.ends_at);
+  const deadlineDefault = formatDateTimeForInput(event.registration_deadline);
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-12 space-y-8">

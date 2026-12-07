@@ -202,6 +202,7 @@ export default async function ProfilePage() {
           <ProfileForm
             initialName={fullName}
             email={email}
+            usn={(user.user_metadata?.usn as string) || undefined}
             userId={user.id}
             role={role}
             createdAt={createdAt}

@@ -5,6 +5,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import type { Database } from '@/types/database';
 import { serializeClubProfileFallback } from '@/lib/clubProfileHelper';
+import { persistUploadedImage } from '@/lib/storage/uploadImage';
 
 type OrganizationUpdate = Database['public']['Tables']['organizations']['Update'];
 
@@ -16,7 +17,7 @@ export interface ClubProfileUpdateResult {
 
 export async function updateClubProfileAction(formData: FormData): Promise<ClubProfileUpdateResult> {
   const clubId = (formData.get('clubId') as string)?.trim();
-  const profilePhotoUrl = (formData.get('profilePhotoUrl') as string)?.trim() || null;
+  const rawProfilePhotoUrl = (formData.get('profilePhotoUrl') as string)?.trim() || null;
   const shortDescription = (formData.get('shortDescription') as string)?.trim() || null;
   const aboutUs = (formData.get('aboutUs') as string)?.trim() || null;
   const officialEmail = (formData.get('officialEmail') as string)?.trim() || null;
@@ -98,6 +99,14 @@ export async function updateClubProfileAction(formData: FormData): Promise<ClubP
       message: 'Club not found in database.',
     };
   }
+
+  // 2.5 Persist uploaded base64 club photo to Supabase Storage if applicable
+  const profilePhotoUrl = await persistUploadedImage(
+    adminClient,
+    rawProfilePhotoUrl,
+    'club-profiles',
+    `club-${clubRecord.slug}`
+  );
 
   // 3. Attempt update with new columns (profile_photo_url, short_description, about_us)
   const fullUpdatePayload: OrganizationUpdate = {

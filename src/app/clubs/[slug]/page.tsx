@@ -112,7 +112,7 @@ export default async function PublicClubDetailPage({ params }: ClubDetailPagePro
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
             <div className="flex flex-col sm:flex-row items-start gap-5">
               {/* Club Profile Picture */}
-              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-[10px] border-2 border-[#E5E4DF] bg-[#F7F6F2] overflow-hidden flex items-center justify-center shrink-0 shadow-sm">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full border-2 border-[#E5E4DF] bg-[#F7F6F2] overflow-hidden flex items-center justify-center shrink-0 shadow-sm">
                 {photoUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img

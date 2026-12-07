@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { updateClubProfileAction } from '@/lib/actions/clubs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { ImageCropModal, ROUND_ASPECT_RATIOS } from '@/components/ui/ImageCropModal';
 import Link from 'next/link';
 import {
   Building2,
@@ -18,6 +19,8 @@ import {
   HelpCircle,
   Image as ImageIcon,
   Check,
+  Upload,
+  Crop,
 } from 'lucide-react';
 
 interface ClubProfileFormProps {
@@ -77,7 +80,11 @@ export function ClubProfileForm({ club }: ClubProfileFormProps) {
     club.institution_name || 'Global Academy of Technology, Bengaluru'
   );
 
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [imgError, setImgError] = useState(false);
+  const [rawPhotoSource, setRawPhotoSource] = useState(club.profile_photo_url || '');
+  const [cropModalOpen, setCropModalOpen] = useState(false);
+  const [photoUploadError, setPhotoUploadError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [feedback, setFeedback] = useState<{
     success: boolean;
@@ -87,12 +94,43 @@ export function ClubProfileForm({ club }: ClubProfileFormProps) {
 
   const handleUrlChange = (val: string) => {
     setProfilePhotoUrl(val);
+    setRawPhotoSource(val);
     setImgError(false);
+    setPhotoUploadError(null);
   };
 
   const handleSelectPreset = (url: string) => {
     setProfilePhotoUrl(url);
+    setRawPhotoSource(url);
     setImgError(false);
+    setPhotoUploadError(null);
+  };
+
+  const handlePhotoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setPhotoUploadError(null);
+    if (!file.type.startsWith('image/')) {
+      setPhotoUploadError('Please select a valid image file (PNG, JPG, or WebP).');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setPhotoUploadError('Profile photo must be under 5 MB.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || '');
+      setRawPhotoSource(dataUrl);
+      setCropModalOpen(true);
+    };
+    reader.onerror = () => {
+      setPhotoUploadError('Unable to read the selected image file.');
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -179,7 +217,7 @@ export function ClubProfileForm({ club }: ClubProfileFormProps) {
         <div className="flex flex-col sm:flex-row items-start gap-6 pt-2">
           {/* Avatar Preview Box */}
           <div className="flex flex-col items-center gap-2">
-            <div className="w-24 h-24 rounded-[10px] border-2 border-[#E5E4DF] bg-[#F7F6F2] overflow-hidden flex items-center justify-center relative shadow-xs group">
+            <div className="w-24 h-24 rounded-full border-2 border-[#E5E4DF] bg-[#F7F6F2] overflow-hidden flex items-center justify-center relative shadow-xs group">
               {profilePhotoUrl && !imgError ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -198,28 +236,75 @@ export function ClubProfileForm({ club }: ClubProfileFormProps) {
             <span className="text-[10px] text-[#686C75] font-medium">Live Preview</span>
           </div>
 
-          {/* Photo URL Input & Presets */}
+          {/* Photo Upload, Crop & URL Input */}
           <div className="flex-1 space-y-4 w-full">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              onChange={handlePhotoFileChange}
+              className="hidden"
+            />
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-[4px] bg-[#3457D5] hover:bg-[#2643AA] text-white text-xs font-semibold transition-colors cursor-pointer"
+              >
+                <Upload className="w-3.5 h-3.5" /> Upload Photo & Crop
+              </button>
+
+              {profilePhotoUrl && !imgError && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRawPhotoSource((prev) => prev || profilePhotoUrl);
+                    setCropModalOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-[4px] border border-[#3457D5]/30 bg-[#E9EDFF] hover:bg-[#DCE3FF] text-[#3457D5] text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  <Crop className="w-3.5 h-3.5" /> Crop / Adjust Ratio
+                </button>
+              )}
+            </div>
+
+            {photoUploadError && (
+              <p className="text-xs text-[#B43C3C]">{photoUploadError}</p>
+            )}
+
             <div className="space-y-1.5">
               <label
                 htmlFor="photoUrl"
                 className="block text-xs font-semibold uppercase tracking-wider text-[#191B20]"
               >
-                Profile Photo URL
+                Or Paste Profile Photo URL
               </label>
+              {profilePhotoUrl.startsWith('data:image/') && (
+                <div className="px-2.5 py-1.5 rounded bg-[#E8F5EE] border border-[#B7E2CD] text-[11px] text-[#287A54] font-medium flex items-center justify-between gap-2">
+                  <span>Cropped image ready to save.</span>
+                  <button
+                    type="button"
+                    onClick={() => handleUrlChange('')}
+                    className="text-[#B43C3C] font-semibold hover:underline cursor-pointer"
+                  >
+                    Remove
+                  </button>
+                </div>
+              )}
               <div className="relative">
                 <ImageIcon className="w-4 h-4 absolute left-3 top-3 text-[#686C75]" />
                 <Input
                   id="photoUrl"
-                  type="url"
-                  placeholder="https://example.com/club-logo.png (or select a preset below)"
-                  value={profilePhotoUrl}
+                  type="text"
+                  placeholder="https://example.com/club-logo.png (or upload above)"
+                  value={profilePhotoUrl.startsWith('data:image/') ? '' : profilePhotoUrl}
                   onChange={(e) => handleUrlChange(e.target.value)}
                   className="pl-9 text-xs"
                 />
               </div>
               <p className="text-[11px] text-[#686C75]">
-                Direct image link (PNG, JPG, or WebP). You can host images on Imgur, Supabase, Cloudinary, or use campus presets.
+                Upload directly to select your exact crop area & aspect ratio (1:1, 4:3, 16:9, 3:4, or Free), or paste a direct image URL.
               </p>
             </div>
 
@@ -436,6 +521,22 @@ export function ClubProfileForm({ club }: ClubProfileFormProps) {
           </Button>
         </div>
       </div>
+
+      <ImageCropModal
+        isOpen={cropModalOpen}
+        imageSrc={rawPhotoSource || profilePhotoUrl}
+        title="Crop Round Club Profile Photo"
+        cropShape="round"
+        aspectPresets={ROUND_ASPECT_RATIOS}
+        defaultAspectId="1:1"
+        maxOutputDimension={800}
+        onCancel={() => setCropModalOpen(false)}
+        onApply={(croppedDataUrl) => {
+          setProfilePhotoUrl(croppedDataUrl);
+          setImgError(false);
+          setCropModalOpen(false);
+        }}
+      />
     </form>
   );
 }

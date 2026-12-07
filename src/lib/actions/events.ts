@@ -4,59 +4,14 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getSchemaCapabilities } from '@/lib/supabase/schemaCache';
 import { createEventSchema, updateEventSchema } from '@/lib/validations';
-import { slugify } from '@/lib/utils';
+import { slugify, normalizeISTDateTimeInput } from '@/lib/utils';
+import { persistUploadedImage } from '@/lib/storage/uploadImage';
 import { serializeEventDescription, parseEventOperations, getRegistrationPaymentDetails } from '@/lib/eventOperationsHelper';
 import type { CustomQuestion } from '@/types/database';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 
 const POSTER_BUCKET = 'event-posters';
-
-async function persistEventPoster(
-  adminClient: ReturnType<typeof createAdminClient>,
-  rawPosterPath: string | null | undefined,
-  filePrefix: string
-): Promise<string | null> {
-  if (!rawPosterPath || rawPosterPath.trim() === '') return null;
-  if (!rawPosterPath.startsWith('data:image/')) return rawPosterPath;
-
-  const match = rawPosterPath.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
-  if (!match) return rawPosterPath;
-
-  const mimeType = match[1];
-  const base64Data = match[2];
-  const ext = mimeType.split('/')[1]?.replace('jpeg', 'jpg').replace(/[^a-z0-9]/gi, '') || 'jpg';
-  const filePath = `${filePrefix}-${Date.now()}.${ext}`;
-
-  try {
-    const { data: bucket } = await adminClient.storage.getBucket(POSTER_BUCKET);
-    if (!bucket) {
-      await adminClient.storage.createBucket(POSTER_BUCKET, {
-        public: true,
-        fileSizeLimit: 5 * 1024 * 1024,
-      });
-    }
-
-    const buffer = Buffer.from(base64Data, 'base64');
-    const { error: uploadErr } = await adminClient.storage
-      .from(POSTER_BUCKET)
-      .upload(filePath, buffer, {
-        contentType: mimeType,
-        upsert: true,
-      });
-
-    if (!uploadErr) {
-      const { data: publicData } = adminClient.storage.from(POSTER_BUCKET).getPublicUrl(filePath);
-      if (publicData?.publicUrl) {
-        return publicData.publicUrl;
-      }
-    }
-  } catch (err) {
-    console.warn('Supabase Storage upload unavailable, preserving inline compressed poster:', err);
-  }
-
-  return rawPosterPath;
-}
 
 export interface EventActionResult {
   success: boolean;
@@ -125,9 +80,9 @@ export async function createEventAction(formData: FormData): Promise<EventAction
       description: enrichedDescription,
       category: formData.get('category') as string,
       venue: formData.get('venue') as string,
-      starts_at: formData.get('starts_at') as string,
-      ends_at: formData.get('ends_at') as string,
-      registration_deadline: (formData.get('registration_deadline') as string) || null,
+      starts_at: normalizeISTDateTimeInput(formData.get('starts_at') as string) || '',
+      ends_at: normalizeISTDateTimeInput(formData.get('ends_at') as string) || '',
+      registration_deadline: normalizeISTDateTimeInput(formData.get('registration_deadline') as string),
       capacity: formData.get('capacity') as string,
       organization_id: formData.get('organization_id') as string,
       status: (formData.get('status') as any) || 'draft',
@@ -163,7 +118,7 @@ export async function createEventAction(formData: FormData): Promise<EventAction
         .eq('user_id', user.id)
         .maybeSingle(),
       getSchemaCapabilities(adminClient),
-      persistEventPoster(adminClient, parsed.data.poster_path, uniqueSlug),
+      persistUploadedImage(adminClient, parsed.data.poster_path, POSTER_BUCKET, uniqueSlug),
     ]);
 
     if (!membership) {
@@ -339,9 +294,9 @@ export async function updateEventDetailsAction(eventId: string, formData: FormDa
       description: enrichedDescription,
       category: formData.get('category') as string,
       venue: formData.get('venue') as string,
-      starts_at: formData.get('starts_at') as string,
-      ends_at: formData.get('ends_at') as string,
-      registration_deadline: (formData.get('registration_deadline') as string) || null,
+      starts_at: normalizeISTDateTimeInput(formData.get('starts_at') as string) || '',
+      ends_at: normalizeISTDateTimeInput(formData.get('ends_at') as string) || '',
+      registration_deadline: normalizeISTDateTimeInput(formData.get('registration_deadline') as string),
       capacity: formData.get('capacity') as string,
       status: (formData.get('status') as any) || undefined,
       poster_path: (formData.get('poster_path') as string) || null,
@@ -364,7 +319,7 @@ export async function updateEventDetailsAction(eventId: string, formData: FormDa
 
     const [caps, finalPosterPath] = await Promise.all([
       getSchemaCapabilities(adminClient),
-      persistEventPoster(adminClient, parsed.data.poster_path, `event-${eventId.substring(0, 8)}`),
+      persistUploadedImage(adminClient, parsed.data.poster_path, POSTER_BUCKET, `event-${eventId.substring(0, 8)}`),
     ]);
 
     const updateDataWithPoster = {

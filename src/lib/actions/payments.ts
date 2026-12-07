@@ -16,6 +16,7 @@ import {
   getEffectiveRegistrationStatus,
   getRegistrationPaymentDetails,
   createPaidPaymentTokenHash,
+  getRegistrationWindowState,
 } from '@/lib/eventOperationsHelper';
 import { DEFAULT_REFUND_POLICY } from '@/lib/refundPolicyHelper';
 import { sendRegistrationConfirmationEmail } from '@/lib/email';
@@ -120,12 +121,9 @@ export async function createPaymentOrderAction({
       return { success: false, message: 'Event is not open for registration.' };
     }
 
-    if (rawEvent.registration_deadline && new Date() > new Date(rawEvent.registration_deadline)) {
-      return { success: false, message: 'Registration deadline has passed.' };
-    }
-
-    if (new Date() > new Date(rawEvent.starts_at)) {
-      return { success: false, message: 'Event has already started.' };
+    const regWindow = getRegistrationWindowState(rawEvent);
+    if (regWindow.isClosed) {
+      return { success: false, message: regWindow.reason || 'Registration is closed.' };
     }
 
     const eventOps = parseEventOperations(rawEvent);

@@ -18,6 +18,7 @@ interface RegisterButtonProps {
   waitlistPosition?: number;
   registrationId?: string;
   isClosed: boolean;
+  isEventEnded?: boolean;
   isFull: boolean;
   isAuthenticated: boolean;
   isClubOrAdmin?: boolean;
@@ -64,6 +65,7 @@ export function RegisterButton({
   waitlistPosition,
   registrationId,
   isClosed,
+  isEventEnded = false,
   isFull,
   isAuthenticated,
   isClubOrAdmin = false,
@@ -109,7 +111,7 @@ export function RegisterButton({
 
   // Already Registered State (Confirmed & Verified)
   if (isRegistered && registrationId && (paymentStatus === 'paid' || !isPaid)) {
-    if (isClosed) {
+    if (isEventEnded) {
       return (
         <div className="space-y-3">
           <div className="flex items-center gap-2 p-3 bg-[#F7F6F2] border border-[#E5E4DF] rounded text-xs text-[#686C75] font-medium">
@@ -148,7 +150,7 @@ export function RegisterButton({
 
   // Already Waitlisted State
   if (isWaitlisted && registrationId) {
-    if (isClosed) {
+    if (isEventEnded) {
       return (
         <div className="p-3 bg-[#F7F6F2] border border-[#E5E4DF] rounded text-xs text-[#686C75]">
           <span>This event has concluded. Waitlist reservations have ended.</span>

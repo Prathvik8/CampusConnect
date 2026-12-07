@@ -174,7 +174,7 @@ export default async function ClubDashboardPage() {
         return (
           <div className="bg-white border border-[#E5E4DF] rounded-[8px] p-5 sm:p-6 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
             <div className="flex items-start gap-4">
-              <div className="w-14 h-14 rounded-[8px] border border-[#E5E4DF] overflow-hidden bg-[#F7F6F2] flex items-center justify-center shrink-0 shadow-xs">
+              <div className="w-14 h-14 rounded-full border border-[#E5E4DF] overflow-hidden bg-[#F7F6F2] flex items-center justify-center shrink-0 shadow-xs">
                 {primaryProfile.profile_photo_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img

@@ -683,3 +683,44 @@ export function getRegistrationRefundDetails(reg: any, eventContext?: any): Regi
     policy_snapshot: null,
   };
 }
+
+export interface RegistrationWindowState {
+  isClosed: boolean;
+  isEventEnded: boolean;
+  reason: string | null;
+}
+
+/**
+ * Determines whether event registration is closed.
+ * When a registration_deadline is configured, registration strictly closes at
+ * registration_deadline (independent of event start/end time).
+ * When no registration_deadline is set, it falls back to event starts_at.
+ */
+export function getRegistrationWindowState(
+  event: {
+    registration_deadline?: string | null;
+    starts_at: string;
+    ends_at?: string | null;
+  },
+  nowMs: number = Date.now()
+): RegistrationWindowState {
+  const isEventEnded = event.ends_at
+    ? new Date(event.ends_at).getTime() < nowMs
+    : false;
+
+  if (event.registration_deadline) {
+    const deadlinePassed = new Date(event.registration_deadline).getTime() < nowMs;
+    return {
+      isClosed: deadlinePassed,
+      isEventEnded,
+      reason: deadlinePassed ? 'Registration deadline has passed.' : null,
+    };
+  }
+
+  const eventStarted = new Date(event.starts_at).getTime() < nowMs;
+  return {
+    isClosed: eventStarted,
+    isEventEnded,
+    reason: eventStarted ? 'Event has already started.' : null,
+  };
+}

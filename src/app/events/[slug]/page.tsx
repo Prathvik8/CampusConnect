@@ -9,11 +9,12 @@ import {
   getEffectiveRegistrationStatus,
   getWaitlistQueuePosition,
   getRegistrationPaymentDetails,
+  getRegistrationWindowState,
 } from '@/lib/eventOperationsHelper';
 import { parseClubProfile } from '@/lib/clubProfileHelper';
 import { formatRefundPolicy } from '@/lib/refundPolicyHelper';
 import { Calendar, MapPin, Users, Building, ShieldAlert, ArrowLeft, Clock } from 'lucide-react';
-import { formatDate, formatTime, stripHtmlCommentMeta } from '@/lib/utils';
+import { formatDate, formatShortDate, formatTime, stripHtmlCommentMeta } from '@/lib/utils';
 import Link from 'next/link';
 
 interface EventDetailPageProps {
@@ -93,9 +94,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
 
   const clubDisplayName = hostOrg?.name || 'Campus Club';
 
-  const isClosed =
-    Boolean(rawEvent.registration_deadline && new Date(rawEvent.registration_deadline).getTime() < Date.now()) ||
-    new Date(rawEvent.starts_at).getTime() < Date.now();
+  const { isClosed, isEventEnded } = getRegistrationWindowState(rawEvent);
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-12 space-y-6 sm:space-y-10">
@@ -161,12 +160,12 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
         {/* Left: Event Details & Description */}
         <div className="md:col-span-2 space-y-6 sm:space-y-8">
           {rawEvent.poster_path && (
-            <div className="rounded-[8px] overflow-hidden border border-[#E5E4DF] bg-white shadow-xs">
+            <div className="rounded-[8px] overflow-hidden border border-[#E5E4DF] bg-[#F7F6F2] shadow-xs">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={rawEvent.poster_path}
                 alt={rawEvent.title}
-                className="w-full max-h-[380px] object-cover"
+                className="w-full max-h-[520px] object-contain mx-auto"
               />
             </div>
           )}
@@ -175,9 +174,21 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
             <div className="flex items-start gap-3">
               <Calendar className="w-4 h-4 text-[#3457D5] shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold uppercase text-[#686C75]">Date & Time</p>
-                <p className="mt-0.5 font-medium">{formatDate(rawEvent.starts_at)}</p>
-                <p className="text-[#686C75]">Ends at {formatTime(rawEvent.ends_at)}</p>
+                <p className="font-semibold uppercase text-[#686C75]">Event Schedule</p>
+                <p className="mt-0.5 font-medium">
+                  Starts: {formatDate(rawEvent.starts_at)}
+                </p>
+                <p className="text-[#686C75]">
+                  Ends:{' '}
+                  {formatShortDate(rawEvent.starts_at) === formatShortDate(rawEvent.ends_at)
+                    ? formatTime(rawEvent.ends_at)
+                    : formatDate(rawEvent.ends_at)}
+                </p>
+                {rawEvent.registration_deadline && (
+                  <p className="text-[#3457D5] font-medium mt-1">
+                    Registration closes: {formatDate(rawEvent.registration_deadline)}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -265,6 +276,14 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
                   {seatsLeft > 0 ? `${seatsLeft} remaining` : 'At Capacity'}
                 </span>
               </div>
+              {rawEvent.registration_deadline && (
+                <div className="flex items-center justify-between gap-2 pt-1 border-t border-dashed border-[#E5E4DF]">
+                  <span className="text-[#686C75] shrink-0">Reg. Closes</span>
+                  <span className={`font-medium text-right ${isClosed ? 'text-[#B43C3C]' : 'text-[#191B20]'}`}>
+                    {formatDate(rawEvent.registration_deadline)}
+                  </span>
+                </div>
+              )}
               {waitlistedRegistrations.length > 0 && (
                 <div className="flex items-center justify-between pt-1 border-t border-dashed border-[#E5E4DF] text-[11px]">
                   <span className="text-[#A96818] flex items-center gap-1">
@@ -302,6 +321,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
               waitlistPosition={waitlistPosition}
               registrationId={userRegistrationId}
               isClosed={isClosed}
+              isEventEnded={isEventEnded}
               isFull={isFull}
               isAuthenticated={Boolean(user)}
               isClubOrAdmin={isClubOrAdmin}

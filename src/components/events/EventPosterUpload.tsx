@@ -1,7 +1,8 @@
 'use client';
 
-import { useRef, useState } from 'react';
-import { ImagePlus, Trash2, Upload, AlertCircle, CheckCircle2, RefreshCw } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ImagePlus, Trash2, Upload, AlertCircle, CheckCircle2, RefreshCw, Crop } from 'lucide-react';
+import { ImageCropModal, DEFAULT_ASPECT_RATIOS } from '@/components/ui/ImageCropModal';
 
 interface EventPosterUploadProps {
   initialValue?: string | null;
@@ -9,67 +10,31 @@ interface EventPosterUploadProps {
 
 const MAX_RAW_FILE_BYTES = 5 * 1024 * 1024; // 5 MB raw upload limit
 
-async function compressPosterImage(file: File): Promise<string> {
-  // Keep small GIFs directly as Data URL so animation isn't lost
-  if (file.type === 'image/gif' && file.size <= 900 * 1024) {
-    return await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result || ''));
-      reader.onerror = () => reject(new Error('Failed to read image file.'));
-      reader.readAsDataURL(file);
-    });
-  }
-
-  return await new Promise((resolve, reject) => {
-    const objectUrl = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      try {
-        const maxW = 1280;
-        const maxH = 800;
-        let { width, height } = img;
-
-        if (width > maxW || height > maxH) {
-          const ratio = Math.min(maxW / width, maxH / height);
-          width = Math.round(width * ratio);
-          height = Math.round(height * ratio);
-        }
-
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          URL.revokeObjectURL(objectUrl);
-          reject(new Error('Canvas context unavailable.'));
-          return;
-        }
-
-        ctx.drawImage(img, 0, 0, width, height);
-        const outputMime = file.type === 'image/png' ? 'image/webp' : 'image/jpeg';
-        const dataUrl = canvas.toDataURL(outputMime, 0.85);
-        URL.revokeObjectURL(objectUrl);
-        resolve(dataUrl);
-      } catch (err) {
-        URL.revokeObjectURL(objectUrl);
-        reject(err);
-      }
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(objectUrl);
-      reject(new Error('Unable to decode selected image file.'));
-    };
-    img.src = objectUrl;
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('Failed to read image file.'));
+    reader.readAsDataURL(file);
   });
 }
 
 export function EventPosterUpload({ initialValue = '' }: EventPosterUploadProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [posterUrl, setPosterUrl] = useState<string>(initialValue || '');
+  const [rawSourceUrl, setRawSourceUrl] = useState<string>(initialValue || '');
   const [fileName, setFileName] = useState<string | null>(null);
+  const [cropMetaLabel, setCropMetaLabel] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [cropperOpen, setCropperOpen] = useState(false);
+
+  useEffect(() => {
+    if (initialValue && !rawSourceUrl) {
+      setRawSourceUrl(initialValue);
+    }
+  }, [initialValue, rawSourceUrl]);
 
   const handleFile = async (file: File) => {
     setUploadError(null);
@@ -86,11 +51,19 @@ export function EventPosterUpload({ initialValue = '' }: EventPosterUploadProps)
 
     setProcessing(true);
     try {
-      const compressed = await compressPosterImage(file);
-      setPosterUrl(compressed);
-      setFileName(file.name);
+      const dataUrl = await readFileAsDataUrl(file);
+      if (file.type === 'image/gif' && file.size <= 900 * 1024) {
+        setPosterUrl(dataUrl);
+        setRawSourceUrl(dataUrl);
+        setFileName(file.name);
+        setCropMetaLabel('Animated GIF');
+      } else {
+        setRawSourceUrl(dataUrl);
+        setFileName(file.name);
+        setCropperOpen(true);
+      }
     } catch (err: any) {
-      setUploadError(err?.message || 'Failed to process selected image.');
+      setUploadError(err?.message || 'Failed to read selected image.');
     } finally {
       setProcessing(false);
     }
@@ -115,7 +88,9 @@ export function EventPosterUpload({ initialValue = '' }: EventPosterUploadProps)
 
   const handleRemove = () => {
     setPosterUrl('');
+    setRawSourceUrl('');
     setFileName(null);
+    setCropMetaLabel(null);
     setUploadError(null);
   };
 
@@ -136,22 +111,33 @@ export function EventPosterUpload({ initialValue = '' }: EventPosterUploadProps)
 
       {posterUrl ? (
         <div className="border border-[#E5E4DF] rounded-[8px] overflow-hidden bg-[#F7F6F2]">
-          <div className="relative aspect-[16/9] max-h-64 w-full bg-[#191B20]/5 overflow-hidden">
+          <div className="relative w-full bg-[#191B20]/5 overflow-hidden flex items-center justify-center p-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={posterUrl}
               alt="Event poster preview"
-              className="w-full h-full object-cover"
+              className="max-h-72 w-auto max-w-full object-contain rounded-[4px]"
             />
           </div>
 
           <div className="p-3 bg-white border-t border-[#E5E4DF] flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-1.5 text-[#287A54] font-medium truncate max-w-[260px]">
+            <div className="flex items-center gap-1.5 text-[#287A54] font-medium truncate max-w-[280px]">
               <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">{fileName || 'Poster image attached'}</span>
+              <span className="truncate">
+                {fileName || 'Poster image attached'}
+                {cropMetaLabel ? ` (${cropMetaLabel})` : ''}
+              </span>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setCropperOpen(true)}
+                disabled={processing}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] border border-[#3457D5]/30 bg-[#E9EDFF] hover:bg-[#DCE3FF] text-[#3457D5] font-semibold transition-colors cursor-pointer"
+              >
+                <Crop className="w-3 h-3" /> Crop & Ratio
+              </button>
               <button
                 type="button"
                 onClick={() => inputRef.current?.click()}
@@ -192,10 +178,10 @@ export function EventPosterUpload({ initialValue = '' }: EventPosterUploadProps)
             </div>
             <div className="space-y-0.5">
               <p className="text-xs font-semibold text-[#191B20]">
-                {processing ? 'Optimizing image...' : 'Click to upload event poster or drag & drop'}
+                {processing ? 'Reading image...' : 'Click to upload event poster or drag & drop'}
               </p>
               <p className="text-[11px] text-[#686C75]">
-                PNG, JPG, WebP or GIF up to 5 MB (Recommended 16:9 banner)
+                PNG, JPG, WebP or GIF up to 5 MB • Choose crop area & ratio (16:9, 4:3, 1:1, 3:4, or Free)
               </p>
             </div>
           </div>
@@ -208,6 +194,21 @@ export function EventPosterUpload({ initialValue = '' }: EventPosterUploadProps)
           <span>{uploadError}</span>
         </p>
       )}
+
+      <ImageCropModal
+        isOpen={cropperOpen}
+        imageSrc={rawSourceUrl || posterUrl}
+        title="Crop Event Poster & Select Ratio"
+        aspectPresets={DEFAULT_ASPECT_RATIOS}
+        defaultAspectId="16:9"
+        maxOutputDimension={1400}
+        onCancel={() => setCropperOpen(false)}
+        onApply={(croppedDataUrl, meta) => {
+          setPosterUrl(croppedDataUrl);
+          setCropMetaLabel(`${meta.aspectId} • ${meta.width}×${meta.height}`);
+          setCropperOpen(false);
+        }}
+      />
     </div>
   );
 }

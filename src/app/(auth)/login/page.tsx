@@ -16,21 +16,21 @@ export default async function LoginLandingPage({ searchParams }: LoginLandingPag
       <div className="text-center space-y-3 max-w-xl mx-auto">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs uppercase font-semibold text-[#686C75] hover:text-[#191B20] transition-colors mb-2"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/80 backdrop-blur-md border border-white/60 text-xs uppercase font-semibold text-[#191B20] hover:bg-white transition-colors shadow-xs mb-2"
         >
           <ArrowLeft className="w-3.5 h-3.5" /> Back to Homepage
         </Link>
-        <h1 className="text-3xl sm:text-4xl font-serif font-bold text-[#191B20]">
+        <h1 className="text-3xl sm:text-4xl font-serif font-bold text-white drop-shadow-[0_2px_10px_rgba(15,23,42,0.55)]">
           Sign in to CampusConnect
         </h1>
-        <p className="text-sm text-[#686C75]">
+        <p className="text-sm text-white/90 drop-shadow-[0_1px_6px_rgba(15,23,42,0.5)]">
           Select your dedicated portal to access your passes, club operations, or administrative controls.
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* 1. Participant Portal */}
-        <div className="bg-white border border-[#E5E4DF] rounded-[8px] p-6 flex flex-col justify-between hover:border-[#3457D5]/60 transition-all shadow-[0_1px_3px_rgba(0,0,0,0.02)] space-y-6">
+        <div className="bg-white/80 backdrop-blur-xl border border-white/65 rounded-[12px] p-6 flex flex-col justify-between hover:bg-white/90 hover:border-[#3457D5]/60 transition-all shadow-[0_16px_40px_rgba(15,23,42,0.22)] space-y-6">
           <div className="space-y-4">
             <div className="w-12 h-12 rounded bg-[#E9EDFF] flex items-center justify-center text-[#3457D5]">
               <User className="w-6 h-6" />
@@ -60,7 +60,7 @@ export default async function LoginLandingPage({ searchParams }: LoginLandingPag
         </div>
 
         {/* 2. Club Portal */}
-        <div className="bg-white border border-[#E5E4DF] rounded-[8px] p-6 flex flex-col justify-between hover:border-[#287A54]/60 transition-all shadow-[0_1px_3px_rgba(0,0,0,0.02)] space-y-6">
+        <div className="bg-white/80 backdrop-blur-xl border border-white/65 rounded-[12px] p-6 flex flex-col justify-between hover:bg-white/90 hover:border-[#287A54]/60 transition-all shadow-[0_16px_40px_rgba(15,23,42,0.22)] space-y-6">
           <div className="space-y-4">
             <div className="w-12 h-12 rounded bg-[#E8F5EE] flex items-center justify-center text-[#287A54]">
               <Users className="w-6 h-6" />
@@ -87,7 +87,7 @@ export default async function LoginLandingPage({ searchParams }: LoginLandingPag
         </div>
 
         {/* 3. Administrator Portal */}
-        <div className="bg-white border border-[#E5E4DF] rounded-[8px] p-6 flex flex-col justify-between hover:border-[#A96818]/60 transition-all shadow-[0_1px_3px_rgba(0,0,0,0.02)] space-y-6">
+        <div className="bg-white/80 backdrop-blur-xl border border-white/65 rounded-[12px] p-6 flex flex-col justify-between hover:bg-white/90 hover:border-[#A96818]/60 transition-all shadow-[0_16px_40px_rgba(15,23,42,0.22)] space-y-6">
           <div className="space-y-4">
             <div className="w-12 h-12 rounded bg-[#FEF7EB] flex items-center justify-center text-[#A96818]">
               <Shield className="w-6 h-6" />

@@ -66,15 +66,15 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="max-w-md mx-auto px-4 py-16 space-y-6">
+    <div className="max-w-md mx-auto px-4 py-12 sm:py-16 space-y-6">
       <Link
         href="/login"
-        className="inline-flex items-center gap-1.5 text-xs uppercase font-semibold text-[#686C75] hover:text-[#191B20] transition-colors"
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/80 backdrop-blur-md border border-white/60 text-xs uppercase font-semibold text-[#191B20] hover:bg-white transition-colors shadow-xs"
       >
         <ArrowLeft className="w-3.5 h-3.5" /> Back to portal options
       </Link>
 
-      <div className="bg-white border border-[#E5E4DF] rounded-[8px] p-8 space-y-6 shadow-xs">
+      <div className="bg-white/80 backdrop-blur-xl border border-white/65 rounded-[12px] p-5 sm:p-8 space-y-6 shadow-[0_20px_50px_rgba(15,23,42,0.24)]">
         <div className="flex items-center gap-3 border-b border-[#E5E4DF] pb-4">
           <div className="w-10 h-10 rounded bg-[#FEF7EB] flex items-center justify-center text-[#A96818]">
             <Shield className="w-5 h-5" />

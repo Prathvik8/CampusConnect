@@ -6,6 +6,7 @@ import {
   getWaitlistQueuePosition,
   parseFullRegistrationResponses,
   createWaitlistTokenHash,
+  getRegistrationWindowState,
 } from '@/lib/eventOperationsHelper';
 import { customQuestionSchema, baseEventSchema } from '@/lib/validations';
 import {
@@ -296,6 +297,53 @@ describe('Enhanced Event Operations — Unit Tests', () => {
       expect(recoveredResponses.q_tshirt).toBe('XL');
       expect(recoveredResponses.q_dietary).toBe('Vegetarian');
       expect(recoveredResponses.q_roll_no).toBe('1GA21CS099');
+    });
+  });
+
+  describe('5. Strict Registration Deadline Window', () => {
+    it('keeps registration open after starts_at when registration_deadline is later', () => {
+      const now = new Date('2026-12-05T12:00:00Z').getTime();
+      const state = getRegistrationWindowState(
+        {
+          starts_at: '2026-12-05T10:00:00Z',
+          ends_at: '2026-12-05T18:00:00Z',
+          registration_deadline: '2026-12-05T14:00:00Z',
+        },
+        now
+      );
+      expect(state.isClosed).toBe(false);
+      expect(state.isEventEnded).toBe(false);
+      expect(state.reason).toBeNull();
+    });
+
+    it('closes registration strictly at registration_deadline even before starts_at', () => {
+      const now = new Date('2026-12-04T15:00:00Z').getTime();
+      const state = getRegistrationWindowState(
+        {
+          starts_at: '2026-12-05T10:00:00Z',
+          ends_at: '2026-12-05T18:00:00Z',
+          registration_deadline: '2026-12-04T12:00:00Z',
+        },
+        now
+      );
+      expect(state.isClosed).toBe(true);
+      expect(state.isEventEnded).toBe(false);
+      expect(state.reason).toBe('Registration deadline has passed.');
+    });
+
+    it('falls back to starts_at when registration_deadline is null', () => {
+      const now = new Date('2026-12-05T11:00:00Z').getTime();
+      const state = getRegistrationWindowState(
+        {
+          starts_at: '2026-12-05T10:00:00Z',
+          ends_at: '2026-12-05T18:00:00Z',
+          registration_deadline: null,
+        },
+        now
+      );
+      expect(state.isClosed).toBe(true);
+      expect(state.isEventEnded).toBe(false);
+      expect(state.reason).toBe('Event has already started.');
     });
   });
 });
