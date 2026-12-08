@@ -18,7 +18,26 @@ interface CustomQuestionsModalProps {
   onSubmit: (responses: Record<string, any>) => void;
 }
 
-export function CustomQuestionsModal({
+function buildInitialResponses(questions: CustomQuestion[]): Record<string, any> {
+  const initial: Record<string, any> = {};
+  questions.forEach((q) => {
+    if (q.type === 'checkbox') {
+      initial[q.id] = false;
+    } else if (q.type === 'select' && q.options && q.options.length > 0) {
+      initial[q.id] = q.options[0];
+    } else {
+      initial[q.id] = '';
+    }
+  });
+  return initial;
+}
+
+export function CustomQuestionsModal(props: CustomQuestionsModalProps) {
+  if (!props.isOpen) return null;
+  return <CustomQuestionsModalInner key={props.eventTitle} {...props} />;
+}
+
+function CustomQuestionsModalInner({
   isOpen,
   onClose,
   eventTitle,
@@ -29,26 +48,10 @@ export function CustomQuestionsModal({
   isSubmitting,
   onSubmit,
 }: CustomQuestionsModalProps) {
-  const [responses, setResponses] = useState<Record<string, any>>({});
+  const [responses, setResponses] = useState<Record<string, any>>(() =>
+    buildInitialResponses(questions)
+  );
   const [errors, setErrors] = useState<Record<string, string>>({});
-
-  useEffect(() => {
-    if (isOpen) {
-      // Initialize defaults
-      const initial: Record<string, any> = {};
-      questions.forEach((q) => {
-        if (q.type === 'checkbox') {
-          initial[q.id] = false;
-        } else if (q.type === 'select' && q.options && q.options.length > 0) {
-          initial[q.id] = q.options[0];
-        } else {
-          initial[q.id] = '';
-        }
-      });
-      setResponses(initial);
-      setErrors({});
-    }
-  }, [isOpen, questions]);
 
   // Handle ESC key to close
   useEffect(() => {
@@ -60,8 +63,6 @@ export function CustomQuestionsModal({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
 
   const handleChange = (id: string, value: any) => {
     setResponses((prev) => ({ ...prev, [id]: value }));

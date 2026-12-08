@@ -71,8 +71,18 @@ function computeCenteredBox(dispW: number, dispH: number, ratio: number | null):
   };
 }
 
-export function ImageCropModal({
-  isOpen,
+export function ImageCropModal(props: ImageCropModalProps) {
+  if (!props.isOpen || !props.imageSrc?.trim()) return null;
+
+  return (
+    <ImageCropModalContent
+      key={`${props.imageSrc.slice(0, 64)}-${props.defaultAspectId || 'free'}`}
+      {...props}
+    />
+  );
+}
+
+function ImageCropModalContent({
   imageSrc,
   title = 'Crop & Adjust Image',
   cropShape = 'rect',
@@ -84,7 +94,7 @@ export function ImageCropModal({
 }: ImageCropModalProps) {
   const [selectedAspectId, setSelectedAspectId] = useState<string>(defaultAspectId);
   const [rotation, setRotation] = useState<0 | 90 | 180 | 270>(0);
-  const [rotatedPreviewSrc, setRotatedPreviewSrc] = useState<string>(imageSrc);
+  const [rotatedPreviewSrc, setRotatedPreviewSrc] = useState<string | null>(null);
   const [naturalSize, setNaturalSize] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
   const [dispSize, setDispSize] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
   const [box, setBox] = useState<CropBox>({ x: 0, y: 0, w: 0, h: 0 });
@@ -103,26 +113,15 @@ export function ImageCropModal({
 
   const displaySrc = (rotation === 0 ? imageSrc : rotatedPreviewSrc || imageSrc)?.trim() || null;
 
-  // Reset modal state whenever opened with a new image
+  // Generate rotated preview source asynchronously when rotation !== 0
   useEffect(() => {
-    if (!isOpen || !imageSrc) return;
-    setSelectedAspectId(defaultAspectId);
-    setRotation(0);
-    setRotatedPreviewSrc(imageSrc);
-    setApplying(false);
-  }, [isOpen, imageSrc, defaultAspectId]);
-
-  // Generate rotated preview source when rotation changes
-  useEffect(() => {
-    if (!isOpen || !imageSrc) return;
-    if (rotation === 0) {
-      setRotatedPreviewSrc(imageSrc);
-      return;
-    }
+    if (!imageSrc || rotation === 0) return;
 
     let cancelled = false;
     const img = new Image();
-    img.crossOrigin = 'anonymous';
+    if (!imageSrc.startsWith('data:')) {
+      img.crossOrigin = 'anonymous';
+    }
     img.onload = () => {
       if (cancelled) return;
       const canvas = document.createElement('canvas');
@@ -141,7 +140,7 @@ export function ImageCropModal({
     return () => {
       cancelled = true;
     };
-  }, [isOpen, imageSrc, rotation]);
+  }, [imageSrc, rotation]);
 
   const syncDisplayedMetrics = useCallback(
     (ratioOverride?: number | null) => {
@@ -161,16 +160,13 @@ export function ImageCropModal({
 
   // Re-measure on window resize
   useEffect(() => {
-    if (!isOpen) return;
     const handleResize = () => syncDisplayedMetrics();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, [isOpen, syncDisplayedMetrics]);
+  }, [syncDisplayedMetrics]);
 
   // Pointer drag & resize handling
   useEffect(() => {
-    if (!isOpen) return;
-
     const handlePointerMove = (e: PointerEvent) => {
       const drag = dragStateRef.current;
       if (!drag) return;
@@ -193,7 +189,6 @@ export function ImageCropModal({
         return;
       }
 
-      // Corner resize anchored to opposite corner
       const ratio = activePreset.ratio;
       const anchorX =
         mode === 'se' || mode === 'ne' ? startBox.x : startBox.x + startBox.w;
@@ -254,20 +249,21 @@ export function ImageCropModal({
       window.removeEventListener('pointerup', handlePointerUp);
       window.removeEventListener('pointercancel', handlePointerUp);
     };
-  }, [isOpen, dispSize, activePreset.ratio]);
+  }, [dispSize, activePreset.ratio]);
 
-  if (!isOpen) return null;
-
-  const startDrag = (mode: DragMode) => (e: React.PointerEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    dragStateRef.current = {
-      mode,
-      startClientX: e.clientX,
-      startClientY: e.clientY,
-      startBox: { ...box },
-    };
-  };
+  const beginDrag = useCallback(
+    (mode: DragMode, e: React.PointerEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dragStateRef.current = {
+        mode,
+        startClientX: e.clientX,
+        startClientY: e.clientY,
+        startBox: { ...box },
+      };
+    },
+    [box]
+  );
 
   const handleSelectAspect = (preset: AspectRatioPreset) => {
     setSelectedAspectId(preset.id);
@@ -306,7 +302,6 @@ export function ImageCropModal({
       const dataUrl = canvas.toDataURL('image/webp', 0.88);
       onApply(dataUrl, { width: outW, height: outH, aspectId: selectedAspectId });
     } catch {
-      // Fallback: if external CORS image blocks canvas read, pass original source
       if (displaySrc) {
         onApply(displaySrc, {
           width: Math.round(naturalSize.w),
@@ -382,7 +377,9 @@ export function ImageCropModal({
           <div className="flex items-center gap-1.5">
             <button
               type="button"
-              onClick={() => setRotation((r) => (((r + 90) % 360) as 0 | 90 | 180 | 270))}
+              onClick={() =>
+                setRotation((r) => (((r + 90) % 360) as 0 | 90 | 180 | 270))
+              }
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] text-xs font-medium border border-[#E5E4DF] bg-white hover:bg-[#F7F6F2] text-[#191B20] cursor-pointer"
               title="Rotate 90° clockwise"
             >
@@ -403,25 +400,23 @@ export function ImageCropModal({
         <div className="flex-1 overflow-auto bg-[#111318] p-4 sm:p-6 flex items-center justify-center min-h-[260px]">
           <div className="relative inline-block select-none touch-none">
             {displaySrc && (
-              <>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  ref={imgRef}
-                  src={displaySrc}
-                  alt="Crop preview"
-                  crossOrigin={displaySrc.startsWith('data:') ? undefined : 'anonymous'}
-                  onLoad={() => syncDisplayedMetrics()}
-                  draggable={false}
-                  className="block max-w-full max-h-[50vh] w-auto h-auto object-contain select-none"
-                />
-              </>
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                ref={imgRef}
+                src={displaySrc}
+                alt="Crop preview"
+                crossOrigin={displaySrc.startsWith('data:') ? undefined : 'anonymous'}
+                onLoad={() => syncDisplayedMetrics()}
+                draggable={false}
+                className="block max-w-full max-h-[50vh] w-auto h-auto object-contain select-none"
+              />
             )}
 
             {/* Dimmed backdrop + highlighted draggable crop area */}
             {dispSize.w > 0 && box.w > 0 && (
               <div className="absolute inset-0 overflow-hidden pointer-events-none">
                 <div
-                  onPointerDown={startDrag('move')}
+                  onPointerDown={(e) => beginDrag('move', e)}
                   style={{
                     left: `${box.x}px`,
                     top: `${box.y}px`,
@@ -440,11 +435,9 @@ export function ImageCropModal({
                     }`}
                   />
 
-                  {/* Subtle boundary guide when round so corner handles connect visually */}
                   {cropShape === 'round' ? (
                     <div className="absolute inset-0 border border-dashed border-white/40 pointer-events-none" />
                   ) : (
-                    /* Rule-of-thirds overlay */
                     <div className="absolute inset-0 grid grid-cols-3 grid-rows-3 pointer-events-none">
                       <div className="border-r border-b border-white/25" />
                       <div className="border-r border-b border-white/25" />
@@ -462,26 +455,26 @@ export function ImageCropModal({
                   <button
                     type="button"
                     aria-label="Resize top-left"
-                    onPointerDown={startDrag('nw')}
-                    className="absolute -left-2 -top-2 w-4 h-4 rounded-full bg-white border-2 border-[#3457D5] shadow cursor-nwse-resize"
+                    onPointerDown={(e) => beginDrag('nw', e)}
+                    className="absolute -left-2.5 -top-2.5 sm:-left-2 sm:-top-2 w-5 h-5 sm:w-4 sm:h-4 rounded-full bg-white border-2 border-[#3457D5] shadow cursor-nwse-resize"
                   />
                   <button
                     type="button"
                     aria-label="Resize top-right"
-                    onPointerDown={startDrag('ne')}
-                    className="absolute -right-2 -top-2 w-4 h-4 rounded-full bg-white border-2 border-[#3457D5] shadow cursor-nesw-resize"
+                    onPointerDown={(e) => beginDrag('ne', e)}
+                    className="absolute -right-2.5 -top-2.5 sm:-right-2 sm:-top-2 w-5 h-5 sm:w-4 sm:h-4 rounded-full bg-white border-2 border-[#3457D5] shadow cursor-nesw-resize"
                   />
                   <button
                     type="button"
                     aria-label="Resize bottom-left"
-                    onPointerDown={startDrag('sw')}
-                    className="absolute -left-2 -bottom-2 w-4 h-4 rounded-full bg-white border-2 border-[#3457D5] shadow cursor-nesw-resize"
+                    onPointerDown={(e) => beginDrag('sw', e)}
+                    className="absolute -left-2.5 -bottom-2.5 sm:-left-2 sm:-bottom-2 w-5 h-5 sm:w-4 sm:h-4 rounded-full bg-white border-2 border-[#3457D5] shadow cursor-nesw-resize"
                   />
                   <button
                     type="button"
                     aria-label="Resize bottom-right"
-                    onPointerDown={startDrag('se')}
-                    className="absolute -right-2 -bottom-2 w-4 h-4 rounded-full bg-white border-2 border-[#3457D5] shadow cursor-nwse-resize"
+                    onPointerDown={(e) => beginDrag('se', e)}
+                    className="absolute -right-2.5 -bottom-2.5 sm:-right-2 sm:-bottom-2 w-5 h-5 sm:w-4 sm:h-4 rounded-full bg-white border-2 border-[#3457D5] shadow cursor-nwse-resize"
                   />
                 </div>
               </div>

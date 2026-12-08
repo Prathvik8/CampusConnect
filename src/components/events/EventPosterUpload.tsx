@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { ImagePlus, Trash2, Upload, AlertCircle, CheckCircle2, RefreshCw, Crop } from 'lucide-react';
 import { ImageCropModal, DEFAULT_ASPECT_RATIOS } from '@/components/ui/ImageCropModal';
 
@@ -29,12 +29,6 @@ export function EventPosterUpload({ initialValue = '' }: EventPosterUploadProps)
   const [processing, setProcessing] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [cropperOpen, setCropperOpen] = useState(false);
-
-  useEffect(() => {
-    if (initialValue && !rawSourceUrl) {
-      setRawSourceUrl(initialValue);
-    }
-  }, [initialValue, rawSourceUrl]);
 
   const handleFile = async (file: File) => {
     setUploadError(null);

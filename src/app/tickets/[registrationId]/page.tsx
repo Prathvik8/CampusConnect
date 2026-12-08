@@ -36,16 +36,7 @@ export default async function TicketPassPage({ params }: TicketPageProps) {
     .select(`
       *,
       events (
-        id,
-        title,
-        slug,
-        venue,
-        starts_at,
-        ends_at,
-        category,
-        description,
-        is_paid,
-        price,
+        *,
         organizations (
           name
         )

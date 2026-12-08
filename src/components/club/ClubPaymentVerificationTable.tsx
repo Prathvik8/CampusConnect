@@ -125,65 +125,61 @@ export function ClubPaymentVerificationTable({
         </div>
 
         <div className="p-4 bg-white border border-[#E5E4DF] rounded-[6px] space-y-1 shadow-xs">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#287A54] flex items-center gap-1">
-            <IndianRupee className="w-3.5 h-3.5" /> Gross Collected
+          <span className="text-[10px] font-bold uppercase tracking-wider text-[#686C75] flex items-center gap-1">
+            <IndianRupee className="w-3.5 h-3.5" /> Verified Revenue
           </span>
-          <p className="text-2xl font-bold text-[#287A54]">
-            ₹{metrics.grossReceived.toLocaleString('en-IN')}
-          </p>
-          <span className="text-[11px] text-[#686C75]">Verified Razorpay revenue for {clubName}</span>
+          <p className="text-2xl font-bold text-[#191B20]">₹{metrics.grossReceived.toLocaleString()}</p>
+          <span className="text-[11px] text-[#686C75]">Collected via Razorpay for {clubName}</span>
         </div>
       </div>
 
-      {/* Filter Toolbar */}
-      <div className="bg-white border border-[#E5E4DF] rounded-[6px] p-4 flex flex-col md:flex-row items-center justify-between gap-4 shadow-xs">
-        <div className="relative w-full md:w-80">
+      {/* Filters & Search Toolbar */}
+      <div className="flex flex-col sm:flex-row gap-3 items-center justify-between bg-white p-4 border border-[#E5E4DF] rounded-[8px]">
+        <div className="relative w-full sm:max-w-xs">
           <Search className="w-4 h-4 absolute left-3 top-2.5 text-[#686C75]" />
           <Input
             type="text"
-            placeholder="Search attendee, email, Razorpay ID..."
+            placeholder="Search Razorpay Payment/Order ID, attendee..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9 text-xs h-9"
+            className="pl-9 h-9 text-xs"
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
-          {events.length > 1 && (
-            <select
-              value={selectedEventId}
-              onChange={(e) => setSelectedEventId(e.target.value)}
-              className="text-xs border border-[#E5E4DF] rounded-[4px] px-3 py-2 bg-white text-[#191B20] focus:outline-hidden focus:border-[#3457D5]"
-            >
-              <option value="all">All Events ({events.length})</option>
-              {events.map((ev) => (
-                <option key={ev.id} value={ev.id}>
-                  {ev.title}
-                </option>
-              ))}
-            </select>
-          )}
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <select
+            value={selectedEventId}
+            onChange={(e) => setSelectedEventId(e.target.value)}
+            className="h-9 px-3 rounded border border-[#E5E4DF] bg-white text-xs text-[#191B20] focus:ring-1 focus:ring-[#3457D5]"
+          >
+            <option value="all">All Paid Events</option>
+            {events.map((ev) => (
+              <option key={ev.id} value={ev.id}>
+                {ev.title}
+              </option>
+            ))}
+          </select>
 
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="text-xs border border-[#E5E4DF] rounded-[4px] px-3 py-2 bg-white text-[#191B20] focus:outline-hidden focus:border-[#3457D5]"
+            className="h-9 px-3 rounded border border-[#E5E4DF] bg-white text-xs text-[#191B20] focus:ring-1 focus:ring-[#3457D5]"
           >
-            <option value="all">All Statuses ({records.length})</option>
-            <option value="paid">Verified Paid ({metrics.verified})</option>
-            <option value="pending">Pending Checkout ({metrics.pending})</option>
-            <option value="failed">Failed ({metrics.failed})</option>
+            <option value="all">All Statuses</option>
+            <option value="paid">Verified Paid</option>
+            <option value="pending">Pending</option>
+            <option value="failed">Failed</option>
           </select>
         </div>
       </div>
 
-      {/* Payment Records Table */}
-      <div className="bg-white border border-[#E5E4DF] rounded-[6px] overflow-hidden shadow-xs">
-        <div className="p-4 border-b border-[#E5E4DF] flex items-center justify-between bg-[#F7F6F2]/40">
+      {/* Verification Ledger Table */}
+      <div className="bg-white border border-[#E5E4DF] rounded-[8px] overflow-hidden shadow-xs">
+        <div className="px-5 py-3.5 bg-[#F7F6F2] border-b border-[#E5E4DF] flex items-center justify-between">
           <span className="text-xs font-semibold uppercase tracking-wider text-[#191B20]">
-            Razorpay Gateway Transactions ({filteredRecords.length})
+            Razorpay Payment Ledger ({filteredRecords.length})
           </span>
-          <span className="text-[11px] text-[#287A54] font-semibold inline-flex items-center gap-1">
+          <span className="text-[11px] font-medium text-[#287A54] flex items-center gap-1">
             <ShieldCheck className="w-3.5 h-3.5" /> Backend Signature Verified
           </span>
         </div>

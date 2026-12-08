@@ -95,7 +95,7 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="max-w-md mx-auto px-4 py-8 sm:py-16">
+    <div className="max-w-md mx-auto px-4 py-6 sm:py-16">
       <div className="bg-white/80 backdrop-blur-xl border border-white/65 rounded-[12px] p-5 sm:p-8 space-y-6 shadow-[0_20px_50px_rgba(15,23,42,0.24)]">
         <div className="space-y-1">
           <h1 className="text-2xl font-serif font-bold text-[#191B20]">

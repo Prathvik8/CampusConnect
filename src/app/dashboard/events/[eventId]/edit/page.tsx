@@ -23,7 +23,7 @@ export default async function EditEventPage({ params }: EditEventPageProps) {
   // 1. Fetch event and existing registrations in parallel
   const [{ data: event, error }, { data: eventRegs }] = await Promise.all([
     adminClient.from('events').select('*, organizations(id, name)').eq('id', eventId).single(),
-    adminClient.from('registrations').select('id, status, ticket_token_hash, payment_status').eq('event_id', eventId),
+    adminClient.from('registrations').select('*').eq('event_id', eventId),
   ]);
 
   if (error || !event) {

@@ -579,7 +579,7 @@ export function AdminSettlementManager({ clubs, settlements }: AdminSettlementMa
             <div className="p-12 text-center space-y-2">
               <p className="text-sm font-medium text-[#191B20]">No settlements recorded yet</p>
               <p className="text-xs text-[#686C75]">
-                Use the "Disburse Settlement" button in the Club Balances tab to log payouts with verified Bank UTR numbers.
+                Use the &quot;Disburse Settlement&quot; button in the Club Balances tab to log payouts with verified Bank UTR numbers.
               </p>
             </div>
           )}

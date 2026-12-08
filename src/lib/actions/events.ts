@@ -225,17 +225,19 @@ export async function updateEventDetailsAction(eventId: string, formData: FormDa
 
     const waitlistEnabled = formData.get('waitlist_enabled') !== 'false';
     const isPaid = formData.get('is_paid') === 'true';
-    const price = isPaid ? Math.max(0, parseFloat(formData.get('price') as string) || 0) : 0;
+    const rawPriceInput = formData.get('price');
+    let price = isPaid ? Math.max(0, parseFloat((rawPriceInput as string) || '0') || 0) : 0;
     const rawDescription = formData.get('description') as string;
 
-    const refundPolicyType = (formData.get('refund_policy_type') as any) || 'full';
-    const refundPercentage = isPaid
+    let refundPolicyType = (formData.get('refund_policy_type') as any) || 'full';
+    let refundPercentage = isPaid
       ? (refundPolicyType === 'no_refund' ? 0 : parseFloat(formData.get('refund_percentage') as string) || 100)
       : 100;
-    const deadlineHours = parseInt(formData.get('cancellation_deadline_hours') as string, 10) || 24;
-    const policyDesc = (formData.get('refund_policy_description') as string) || '';
+    let deadlineHours = parseInt(formData.get('cancellation_deadline_hours') as string, 10) || 24;
+    const rawPolicyDesc = formData.get('refund_policy_description');
+    let policyDesc = (rawPolicyDesc as string) || '';
 
-    const refundPolicy = {
+    let refundPolicy = {
       type: refundPolicyType,
       refund_percentage: refundPercentage,
       cancellation_deadline_hours: deadlineHours,
@@ -251,7 +253,7 @@ export async function updateEventDetailsAction(eventId: string, formData: FormDa
     // Verify existing event & prevent changing fee if registrations have already been paid
     const { data: currentEvent } = await adminClient
       .from('events')
-      .select('id, description')
+      .select('*')
       .eq('id', eventId)
       .single();
 
@@ -270,7 +272,25 @@ export async function updateEventDetailsAction(eventId: string, formData: FormDa
       });
 
       if (hasPaidRegistrations) {
-        // If price or payment status changed, block the update
+        // Disabled form controls are omitted from FormData by browsers; preserve locked pricing & refund terms.
+        if (rawPriceInput === null && isPaid === currentOps.is_paid) {
+          price = currentOps.price;
+        }
+        if (rawPolicyDesc === null && currentOps.refund_policy) {
+          refundPolicy = {
+            ...refundPolicy,
+            ...currentOps.refund_policy,
+            time_based_rules:
+              currentOps.refund_policy.time_based_rules || refundPolicy.time_based_rules,
+            description: currentOps.refund_policy.description || '',
+          };
+          refundPolicyType = refundPolicy.type;
+          refundPercentage = refundPolicy.refund_percentage;
+          deadlineHours = refundPolicy.cancellation_deadline_hours;
+          policyDesc = refundPolicy.description || '';
+        }
+
+        // If price or payment status actually changed, block the update
         if (currentOps.is_paid !== isPaid || currentOps.price !== price) {
           return {
             success: false,
@@ -360,6 +380,9 @@ export async function updateEventDetailsAction(eventId: string, formData: FormDa
 
     revalidateTag('events', 'max');
     revalidatePath(`/dashboard/events/${eventId}`);
+    if (currentEvent?.slug) {
+      revalidatePath(`/events/${currentEvent.slug}`);
+    }
     revalidatePath('/club/dashboard');
     revalidatePath('/dashboard');
     revalidatePath('/events');

@@ -61,7 +61,7 @@ export default async function ClubRefundsPage() {
   }
 
   // 3. Fetch all cancelled registrations for this club
-  let refundRows: RefundTableRow[] = [];
+  const refundRows: RefundTableRow[] = [];
 
   if (eventIds.length > 0) {
     const [{ data: cancelledRegs }, emailMap] = await Promise.all([

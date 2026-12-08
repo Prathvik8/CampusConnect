@@ -4,7 +4,7 @@ import { getFastServerUser } from '@/lib/supabase/auth-fast';
 import { formatDate } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
-import { Calendar, QrCode, Compass, User, CheckCircle2, Clock, Award, Download, ShieldCheck } from 'lucide-react';
+import { Calendar, QrCode, Compass, User, CheckCircle2, Clock, Award, ShieldAlert, ExternalLink } from 'lucide-react';
 import {
   getEffectiveRegistrationStatus,
   getWaitlistQueuePosition,
@@ -31,26 +31,9 @@ export default async function ParticipantDashboardPage() {
     adminClient
       .from('registrations')
       .select(`
-        id,
-        status,
-        ticket_token_hash,
-        registered_at,
-        payment_status,
-        amount_paid,
-        currency,
-        payment_id,
-        order_id,
+        *,
         events (
-          id,
-          title,
-          slug,
-          category,
-          venue,
-          starts_at,
-          ends_at,
-          description,
-          is_paid,
-          price,
+          *,
           organizations (name)
         ),
         event_checkins (
@@ -65,23 +48,13 @@ export default async function ParticipantDashboardPage() {
   let registrations: any[] = [];
 
   if (regAllErr || !regWithAll) {
-    // Resilient fallback query using standard base schema columns
+    // Resilient fallback query without join in case checkins table/relation differs
     const { data: regBase } = await adminClient
       .from('registrations')
       .select(`
-        id,
-        status,
-        ticket_token_hash,
-        registered_at,
+        *,
         events (
-          id,
-          title,
-          slug,
-          category,
-          venue,
-          starts_at,
-          ends_at,
-          description,
+          *,
           organizations (name)
         )
       `)
@@ -101,16 +74,38 @@ export default async function ParticipantDashboardPage() {
     return reg.event_checkins;
   };
 
-  const upcomingRegistrations =
-    registrations?.filter((r) => !isEventCompleted(r.events)) || [];
-  const pastRegistrations =
-    registrations?.filter((r) => isEventCompleted(r.events)) || [];
+  // Ignore abandoned unpaid checkout attempts (never completed payment and not explicitly cancelled)
+  const visibleRegistrations = registrations.filter((r) => {
+    const effStatus = getEffectiveRegistrationStatus(r);
+    if (effStatus !== 'cancelled') return true;
+    const payment = getRegistrationPaymentDetails(r, r.events);
+    const refund = getRegistrationRefundDetails(r, r.events);
+    const isAbandonedCheckout =
+      payment.payment_status === 'pending' &&
+      !refund.cancellation_reason &&
+      refund.refund_status === 'none' &&
+      !r.cancelled_at;
+    return !isAbandonedCheckout;
+  });
+
+  const upcomingPasses = visibleRegistrations.filter((r) => {
+    if (isEventCompleted(r.events)) return false;
+    const effStatus = getEffectiveRegistrationStatus(r);
+    return effStatus === 'registered' || effStatus === 'waitlisted';
+  });
+
+  const cancelledUpcoming = visibleRegistrations.filter(
+    (r) => !isEventCompleted(r.events) && getEffectiveRegistrationStatus(r) === 'cancelled'
+  );
+
+  const pastRegistrations = visibleRegistrations.filter((r) => isEventCompleted(r.events));
 
   const activePasses =
-    upcomingRegistrations.filter((r) => getEffectiveRegistrationStatus(r) === 'registered');
+    upcomingPasses.filter((r) => getEffectiveRegistrationStatus(r) === 'registered');
   const waitlistPasses =
-    upcomingRegistrations.filter((r) => getEffectiveRegistrationStatus(r) === 'waitlisted');
-  const attendedCount = registrations?.filter((r) => Boolean(getCheckin(r))).length || 0;
+    upcomingPasses.filter((r) => getEffectiveRegistrationStatus(r) === 'waitlisted');
+  const attendedCount = visibleRegistrations.filter((r) => Boolean(getCheckin(r))).length || 0;
+  const userRole = profile?.role || 'participant';
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8 sm:space-y-10">
@@ -135,6 +130,28 @@ export default async function ParticipantDashboardPage() {
           <Compass className="w-4 h-4" /> Discover Events
         </Link>
       </div>
+
+      {(userRole === 'club' || userRole === 'admin') && (
+        <div className="p-4 bg-[#FEF7EB] border border-[#FCE1B6] rounded-[6px] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-2.5 text-xs text-[#A96818]">
+            <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold">
+                Signed in with a {userRole === 'admin' ? 'University Admin' : 'Club Lead'} account
+              </p>
+              <p className="text-[11px] text-[#686C75] mt-0.5">
+                Organizer and administrator accounts manage campus events and cannot claim new attendee passes. Use a student participant account to register for events.
+              </p>
+            </div>
+          </div>
+          <Link
+            href={userRole === 'admin' ? '/admin/dashboard' : '/club/dashboard'}
+            className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold uppercase tracking-wider bg-white border border-[#FCE1B6] hover:bg-[#FFF9EF] text-[#A96818] px-3.5 py-2 rounded-[4px] shrink-0"
+          >
+            Open {userRole === 'admin' ? 'Admin Console' : 'Club Studio'} &rarr;
+          </Link>
+        </div>
+      )}
 
       {/* Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -163,26 +180,24 @@ export default async function ParticipantDashboardPage() {
         </div>
       </div>
 
-      {/* Upcoming Passes List */}
+      {/* Upcoming Passes List (Confirmed & Waitlisted only) */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-semibold text-[#191B20]">Upcoming Event Passes</h2>
           <span className="text-xs text-[#686C75]">
-            {upcomingRegistrations.length} upcoming {upcomingRegistrations.length === 1 ? 'reservation' : 'reservations'}
+            {upcomingPasses.length} upcoming {upcomingPasses.length === 1 ? 'pass' : 'passes'}
           </span>
         </div>
 
-        {upcomingRegistrations.length > 0 ? (
+        {upcomingPasses.length > 0 ? (
           <div className="space-y-4">
-            {upcomingRegistrations.map((reg) => {
+            {upcomingPasses.map((reg) => {
               const event = (reg as any).events;
               const checkin = getCheckin(reg);
               const effStatus = getEffectiveRegistrationStatus(reg);
               const isWaitlisted = effStatus === 'waitlisted';
-              const isCancelled = effStatus === 'cancelled';
               const isCheckedIn = Boolean(checkin);
               const payment = getRegistrationPaymentDetails(reg, event);
-              const refund = getRegistrationRefundDetails(reg, event);
               const eventOperations = event ? parseEventOperations(event) : null;
               const isPaidEvent = Boolean((event as any)?.is_paid || eventOperations?.is_paid);
 
@@ -199,39 +214,21 @@ export default async function ParticipantDashboardPage() {
                       </span>
                       <Badge
                         variant={
-                          isCancelled
-                            ? 'error'
-                            : isWaitlisted
+                          isWaitlisted
                             ? 'warning'
                             : isCheckedIn
                             ? 'success'
                             : 'default'
                         }
                       >
-                        {isCancelled
-                          ? 'Cancelled'
-                          : isWaitlisted
+                        {isWaitlisted
                           ? 'Waitlisted'
                           : isCheckedIn
                           ? 'Attended'
                           : 'Confirmed'}
                       </Badge>
                       {isPaidEvent ? (
-                        isCancelled ? (
-                          refund.refund_status === 'successful' ? (
-                            <Badge variant="outline" className="bg-[#E8F5EE] text-[#287A54] border-[#B7E2CD] text-[11px] font-semibold">
-                              Refund Issued ₹{refund.refund_amount}
-                            </Badge>
-                          ) : refund.refund_status === 'processing' ? (
-                            <Badge variant="warning" className="text-[11px]">
-                              Refund Processing ₹{refund.refund_amount}
-                            </Badge>
-                          ) : (
-                            <Badge variant="outline" className="text-[#686C75] text-[11px]">
-                              Non-Refundable
-                            </Badge>
-                          )
-                        ) : payment.payment_status === 'paid' ? (
+                        payment.payment_status === 'paid' ? (
                           <Badge variant="outline" className="bg-[#E8F5EE] text-[#287A54] border-[#B7E2CD] text-[11px] font-semibold">
                             Paid ₹{payment.amount_paid || eventOperations?.price || 0}
                           </Badge>
@@ -255,27 +252,11 @@ export default async function ParticipantDashboardPage() {
                       {event && formatDate(event.starts_at)} • {event?.venue}
                     </p>
 
-                    {isCancelled ? (
-                      <div className="space-y-0.5 pt-1 text-[11px] text-[#B43C3C]">
-                        <p className="font-semibold">
-                          ✕ Admission revoked. This pass is inactive and invalid at entry gates.
-                        </p>
-                        {refund.cancellation_reason && (
-                          <p className="text-[#686C75]">
-                            Reason: {refund.cancellation_reason}
-                          </p>
-                        )}
-                        {refund.refund_id && (
-                          <p className="text-[#287A54] font-mono">
-                            Razorpay Refund Ref: {refund.refund_id}
-                          </p>
-                        )}
-                      </div>
-                    ) : payment.payment_id ? (
+                    {payment.payment_id && (
                       <p className="text-[11px] text-[#686C75] font-mono">
                         Payment ID: {payment.payment_id}
                       </p>
-                    ) : null}
+                    )}
 
                     {isCheckedIn && (
                       <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -309,7 +290,7 @@ export default async function ParticipantDashboardPage() {
                       {isWaitlisted ? 'Waitlist Details' : 'View Pass'}
                     </Link>
 
-                    {!isCancelled && !isCheckedIn && (
+                    {!isCheckedIn && (
                       <CancelPassButton registrationId={reg.id} isWaitlist={isWaitlisted} />
                     )}
                   </div>
@@ -332,6 +313,90 @@ export default async function ParticipantDashboardPage() {
           </div>
         )}
       </div>
+
+      {/* Cancelled Registrations & Refund Status */}
+      {cancelledUpcoming.length > 0 && (
+        <div className="space-y-4 pt-4 border-t border-[#E5E4DF]">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-xl font-semibold text-[#191B20]">Cancelled Registrations &amp; Refunds</h2>
+              <p className="text-xs text-[#686C75]">Passes you cancelled for upcoming events and their refund status.</p>
+            </div>
+            <span className="text-xs text-[#686C75]">
+              {cancelledUpcoming.length} {cancelledUpcoming.length === 1 ? 'record' : 'records'}
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            {cancelledUpcoming.map((reg) => {
+              const event = (reg as any).events;
+              const refund = getRegistrationRefundDetails(reg, event);
+              const eventOperations = event ? parseEventOperations(event) : null;
+              const isPaidEvent = Boolean((event as any)?.is_paid || eventOperations?.is_paid);
+
+              return (
+                <div
+                  key={reg.id}
+                  className="bg-[#FAFAFA] border border-[#E5E4DF] rounded-[6px] p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+                >
+                  <div className="space-y-1.5 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge variant="outline">{event?.category || 'Event'}</Badge>
+                      <span className="text-xs text-[#686C75]">
+                        {event?.organizations?.name || 'Club'}
+                      </span>
+                      <Badge variant="error">Cancelled</Badge>
+                      {isPaidEvent && (
+                        refund.refund_status === 'successful' ? (
+                          <Badge variant="outline" className="bg-[#E8F5EE] text-[#287A54] border-[#B7E2CD] text-[11px] font-semibold">
+                            Refund Issued ₹{refund.refund_amount}
+                          </Badge>
+                        ) : refund.refund_status === 'processing' ? (
+                          <Badge variant="warning" className="text-[11px]">
+                            Refund Processing ₹{refund.refund_amount}
+                          </Badge>
+                        ) : (
+                          <Badge variant="outline" className="text-[#686C75] text-[11px]">
+                            Non-Refundable
+                          </Badge>
+                        )
+                      )}
+                    </div>
+
+                    <h3 className="text-base font-semibold text-[#191B20]">
+                      {event?.title}
+                    </h3>
+                    <p className="text-xs text-[#686C75] flex items-center gap-1.5">
+                      <Calendar className="w-3.5 h-3.5 text-[#686C75]" />
+                      {event && formatDate(event.starts_at)} • {event?.venue}
+                    </p>
+
+                    {refund.cancellation_reason && (
+                      <p className="text-[11px] text-[#686C75] pt-0.5">
+                        Reason: {refund.cancellation_reason}
+                      </p>
+                    )}
+                    {refund.refund_id && (
+                      <p className="text-[11px] text-[#287A54] font-mono">
+                        Razorpay Refund Ref: {refund.refund_id}
+                      </p>
+                    )}
+                  </div>
+
+                  {event?.slug && (
+                    <Link
+                      href={`/events/${event.slug}`}
+                      className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold uppercase tracking-wider border border-[#E5E4DF] bg-white hover:bg-[#F7F6F2] text-[#191B20] px-3.5 py-2 rounded-[4px] transition-colors w-full sm:w-auto text-center"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" /> Event Page
+                    </Link>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Past / Completed Events Section */}
       {pastRegistrations.length > 0 && (

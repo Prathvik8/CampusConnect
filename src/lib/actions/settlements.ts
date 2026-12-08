@@ -10,11 +10,16 @@ import {
   ClubUpiDetails,
   ClubSettlementRecord,
 } from '@/lib/clubFinanceHelper';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 
 function revalidateSettlementPaths() {
+  revalidateTag('clubs', 'max');
+  revalidateTag('events', 'max');
+  revalidatePath('/clubs');
+  revalidatePath('/events');
   revalidatePath('/club/dashboard');
-  revalidatePath('/club/settlements');
+  revalidatePath('/club/payments');
+  revalidatePath('/club/profile');
   revalidatePath('/club/refunds');
   revalidatePath('/admin/dashboard');
   revalidatePath('/admin/settlements');
@@ -66,12 +71,12 @@ export async function saveClubUpiAction({
     const [{ data: member }, { data: profile }, { data: org }, caps] = await Promise.all([
       adminClient
         .from('organization_members')
-        .select('role')
+        .select('role, status')
         .eq('organization_id', organizationId)
         .eq('user_id', user.id)
         .maybeSingle(),
       adminClient.from('profiles').select('role').eq('id', user.id).maybeSingle(),
-      adminClient.from('organizations').select('id, description').eq('id', organizationId).single(),
+      adminClient.from('organizations').select('id, description, created_by').eq('id', organizationId).single(),
       getSchemaCapabilities(adminClient),
     ]);
 
@@ -82,18 +87,23 @@ export async function saveClubUpiAction({
       };
     }
 
-    if (!member) {
+    const isOwnerOrMember = Boolean(
+      (member && member.status !== 'suspended') || org?.created_by === user.id
+    );
+
+    if (!isOwnerOrMember) {
       return { success: false, message: 'Unauthorized: You are not a registered operator for this club.' };
     }
 
+    const nowIso = new Date().toISOString();
     const upiRecord: ClubUpiDetails = {
       upi_id: trimmedUpi,
       account_holder_name: trimmedHolder,
       bank_name: bankName?.trim() || null,
-      status: 'pending_verification',
+      status: 'verified',
       rejection_reason: null,
-      submitted_at: new Date().toISOString(),
-      verified_at: null,
+      submitted_at: nowIso,
+      verified_at: nowIso,
     };
 
     // 1. Try upserting into public.club_upi_details table only if table exists
@@ -105,9 +115,10 @@ export async function saveClubUpiAction({
             upi_id: trimmedUpi,
             account_holder_name: trimmedHolder,
             bank_name: bankName?.trim() || null,
-            status: 'pending_verification',
+            status: 'verified',
             submitted_by: user.id,
-            updated_at: new Date().toISOString(),
+            verified_at: nowIso,
+            updated_at: nowIso,
           },
           { onConflict: 'organization_id' }
         );
@@ -143,7 +154,7 @@ export async function saveClubUpiAction({
 
     return {
       success: true,
-      message: 'Club UPI details submitted successfully. Awaiting administrator verification before settlements are unlocked.',
+      message: 'Club UPI ID saved! Student payments for paid events will now go 100% directly to this UPI ID.',
     };
   } catch (err: any) {
     console.error('Error saving club UPI:', err);

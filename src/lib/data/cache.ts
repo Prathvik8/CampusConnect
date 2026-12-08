@@ -55,14 +55,7 @@ export const getCachedActiveClubs = unstable_cache(
       .from('organizations')
       .select(
         `
-        id,
-        name,
-        slug,
-        status,
-        organization_type,
-        official_email,
-        institution_name,
-        description,
+        *,
         events (
           id,
           status,

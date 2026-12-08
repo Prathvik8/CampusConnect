@@ -22,7 +22,7 @@ import { getCachedPublishedEvents, getCachedActiveClubs } from '@/lib/data/cache
 import { EventCard } from '@/components/events/EventCard';
 import { Badge } from '@/components/ui/badge';
 import { DeveloperSpotlight } from '@/components/DeveloperBadge';
-import { formatDate } from '@/lib/utils';
+import { formatDate, getServerNowIso } from '@/lib/utils';
 import { isEventCompleted } from '@/lib/eventOperationsHelper';
 import type { Event } from '@/types/database';
 import { parseClubProfile } from '@/lib/clubProfileHelper';
@@ -309,7 +309,7 @@ export default async function HomePage() {
       const [{ data: regRows }, { count: checkCount }] = await Promise.all([
         adminClient
           .from('registrations')
-          .select('id, event_id, status, ticket_token_hash, payment_status, amount_paid')
+          .select('*')
           .in('event_id', eventIds)
           .eq('status', 'registered'),
         adminClient
@@ -616,6 +616,7 @@ export default async function HomePage() {
     };
 
     const passes = rawPasses || [];
+    const nowIso = getServerNowIso();
     const activePasses = passes.filter((p) => p.status === 'registered' && !isEventCompleted(p.events));
     const registeredEventIds = new Set(activePasses.map((p) => p.event_id));
 
@@ -711,7 +712,7 @@ export default async function HomePage() {
             </div>
           ) : (
             <div className="p-8 bg-white border border-dashed border-[#E5E4DF] rounded-[8px] text-center space-y-2">
-              <p className="text-sm font-medium text-[#191B20]">You haven't claimed any tickets yet</p>
+              <p className="text-sm font-medium text-[#191B20]">You haven&apos;t claimed any tickets yet</p>
               <p className="text-xs text-[#686C75] max-w-sm mx-auto">
                 Explore the upcoming sessions below and claim your free student pass in seconds.
               </p>
@@ -727,12 +728,12 @@ export default async function HomePage() {
 
         {/* Recommended Upcoming Events */}
         <div className="space-y-6">
-          <div className="flex items-end justify-between pb-3 border-b border-[#E5E4DF]">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-3 border-b border-[#E5E4DF]">
             <div>
               <h2 className="text-xl font-semibold text-[#191B20]">Explore Upcoming Campus Sessions</h2>
               <p className="text-xs text-[#686C75]">Open registrations across technical and cultural societies.</p>
             </div>
-            <Link href="/events" className="text-xs font-semibold uppercase text-[#3457D5] hover:underline">
+            <Link href="/events" className="text-xs font-semibold uppercase text-[#3457D5] hover:underline shrink-0">
               All Events &rarr;
             </Link>
           </div>
@@ -741,7 +742,7 @@ export default async function HomePage() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {upcomingEvents.map((event: any) => (
                 <div key={event.id} className="flex flex-col">
-                  <EventCard event={event} />
+                  <EventCard event={event} nowIso={nowIso} />
                   {registeredEventIds.has(event.id) && (
                     <div className="mt-2 text-center py-1 bg-[#E8F5EE] text-[#287A54] text-xs font-semibold rounded-[4px]">
                       ✓ Pass Claimed
@@ -757,12 +758,12 @@ export default async function HomePage() {
 
         {/* Featured Campus Clubs */}
         <div className="space-y-6">
-          <div className="flex items-end justify-between pb-3 border-b border-[#E5E4DF]">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-3 border-b border-[#E5E4DF]">
             <div>
               <h2 className="text-xl font-semibold text-[#191B20]">Campus Clubs & Societies</h2>
               <p className="text-xs text-[#686C75]">Discover student bodies organizing activities at GAT.</p>
             </div>
-            <Link href="/clubs" className="text-xs font-semibold uppercase text-[#3457D5] hover:underline">
+            <Link href="/clubs" className="text-xs font-semibold uppercase text-[#3457D5] hover:underline shrink-0">
               Club Directory &rarr;
             </Link>
           </div>
@@ -783,6 +784,8 @@ export default async function HomePage() {
                         <img
                           src={prof.profile_photo_url}
                           alt={club.name}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover"
                         />
                       ) : (
@@ -791,8 +794,8 @@ export default async function HomePage() {
                         </div>
                       )}
                     </div>
-                    <div>
-                      <h3 className="font-semibold text-sm text-[#191B20] group-hover:text-[#3457D5] transition-colors leading-tight">
+                    <div className="min-w-0">
+                      <h3 className="font-semibold text-sm text-[#191B20] group-hover:text-[#3457D5] transition-colors leading-tight truncate">
                         {club.name}
                       </h3>
                       <span className="text-[10px] text-[#3457D5] font-semibold uppercase tracking-wider">
@@ -809,6 +812,11 @@ export default async function HomePage() {
             })}
           </div>
         </div>
+
+        {/* Developer Spotlight for signed-in students */}
+        <div className="-mx-4 sm:-mx-6">
+          <DeveloperSpotlight />
+        </div>
       </div>
     );
   }
@@ -817,6 +825,7 @@ export default async function HomePage() {
   // 4. GUEST / PUBLIC HOME VIEW (UNAUTHENTICATED)
   // ==========================================
   let events: (Event & { organizations: { name: string; slug: string } | null })[] = [];
+  const guestNowIso = getServerNowIso();
   try {
     events = (await getCachedPublishedEvents()).slice(0, 6) as any;
   } catch (err) {
@@ -866,6 +875,8 @@ export default async function HomePage() {
                 <img
                   src="/images/gat-campus.png"
                   alt="Global Academy of Technology Campus, Bengaluru"
+                  fetchPriority="high"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -973,7 +984,7 @@ export default async function HomePage() {
         {events.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {events.map((event) => (
-              <EventCard key={event.id} event={event} />
+              <EventCard key={event.id} event={event} nowIso={guestNowIso} />
             ))}
           </div>
         ) : (

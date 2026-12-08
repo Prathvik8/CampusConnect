@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { EventCard } from '@/components/events/EventCard';
 import Link from 'next/link';
 import { parseClubProfile } from '@/lib/clubProfileHelper';
+import { getServerNowIso } from '@/lib/utils';
 import {
   ArrowLeft,
   Building2,
@@ -56,7 +57,8 @@ export default async function PublicClubDetailPage({ params }: ClubDetailPagePro
       ])
     : [{ data: null }, { data: null }];
 
-  const now = Date.now();
+  const nowIso = getServerNowIso();
+  const now = new Date(nowIso).getTime();
   const upcomingEvents = events.filter((e) => new Date(e.ends_at).getTime() >= now);
   const pastEvents = events.filter((e) => new Date(e.ends_at).getTime() < now);
 
@@ -270,7 +272,7 @@ export default async function PublicClubDetailPage({ params }: ClubDetailPagePro
             {upcomingEvents.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 {upcomingEvents.map((event) => (
-                  <EventCard key={event.id} event={event} />
+                  <EventCard key={event.id} event={event} nowIso={nowIso} />
                 ))}
               </div>
             ) : (
@@ -298,7 +300,7 @@ export default async function PublicClubDetailPage({ params }: ClubDetailPagePro
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5 opacity-90">
                 {pastEvents.map((event) => (
-                  <EventCard key={event.id} event={event} />
+                  <EventCard key={event.id} event={event} nowIso={nowIso} />
                 ))}
               </div>
             </div>

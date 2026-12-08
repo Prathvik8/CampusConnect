@@ -28,6 +28,8 @@ export default async function EventsListingPage({ searchParams }: EventsPageProp
     events = events.filter((e) => (e.title || '').toLowerCase().includes(queryLower));
   }
 
+  const nowIso = new Date().toISOString();
+
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6 sm:space-y-8">
       <div>
@@ -46,7 +48,7 @@ export default async function EventsListingPage({ searchParams }: EventsPageProp
       {events.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {events.map((event) => (
-            <EventCard key={event.id} event={event} />
+            <EventCard key={event.id} event={event} nowIso={nowIso} />
           ))}
         </div>
       ) : (

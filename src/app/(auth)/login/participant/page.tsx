@@ -50,7 +50,7 @@ export default function ParticipantLoginPage() {
   };
 
   return (
-    <div className="max-w-md mx-auto px-4 py-12 sm:py-16 space-y-6">
+    <div className="max-w-md mx-auto px-4 py-6 sm:py-16 space-y-5 sm:space-y-6">
       <Link
         href="/login"
         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/80 backdrop-blur-md border border-white/60 text-xs uppercase font-semibold text-[#191B20] hover:bg-white transition-colors shadow-xs"

@@ -93,3 +93,8 @@ export function slugify(text: string): string {
     .replace(/^-+/, "")
     .replace(/-+$/, "");
 }
+
+/** Returns current UTC ISO timestamp (computed in server utilities cleanly). */
+export function getServerNowIso(): string {
+  return new Date().toISOString();
+}

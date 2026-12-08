@@ -223,27 +223,34 @@ export async function cancelRegistrationWithRefundAction({
     let refundId: string | null = null;
     let actualRefundAmount = 0;
 
-    // 3. If paid event and refund is eligible, trigger Razorpay refund automatically
+    // 3. If paid event and refund is eligible, handle Direct UPI vs Razorpay refund
     if (amountPaid > 0 && refundCalc.isEligible && refundCalc.refundAmount > 0) {
       actualRefundAmount = refundCalc.refundAmount;
-      const paymentId = paymentDetails.payment_id || reg.payment_id || `pay_test_${reg.id.substring(0, 8)}`;
+      const paymentId = paymentDetails.payment_id || reg.payment_id || '';
+      const isDirectUpi = paymentDetails.payment_method === 'upi_direct' || !paymentId.startsWith('pay_');
 
-      try {
-        const razorpayRefund = await createRazorpayRefund({
-          paymentId,
-          amount: actualRefundAmount,
-          notes: {
-            registration_id: reg.id,
-            event_id: event.id,
-            event_title: event.title,
-            reason: cancellationReason || 'Participant requested cancellation',
-          },
-        });
-        refundId = razorpayRefund.id;
-        refundStatus = razorpayRefund.status === 'processed' ? 'successful' : 'processing';
-      } catch (refundErr: any) {
-        console.error('Razorpay refund error:', refundErr);
-        refundStatus = 'failed';
+      if (isDirectUpi) {
+        // Direct-to-Club UPI: club handles UPI refund directly with the student (logged as pending)
+        refundStatus = 'pending';
+        refundId = null;
+      } else {
+        try {
+          const razorpayRefund = await createRazorpayRefund({
+            paymentId,
+            amount: actualRefundAmount,
+            notes: {
+              registration_id: reg.id,
+              event_id: event.id,
+              event_title: event.title,
+              reason: cancellationReason || 'Participant requested cancellation',
+            },
+          });
+          refundId = razorpayRefund.id;
+          refundStatus = razorpayRefund.status === 'processed' ? 'successful' : 'processing';
+        } catch (refundErr: any) {
+          console.error('Razorpay refund error:', refundErr);
+          refundStatus = 'failed';
+        }
       }
     } else if (amountPaid > 0) {
       refundStatus = 'not_eligible';

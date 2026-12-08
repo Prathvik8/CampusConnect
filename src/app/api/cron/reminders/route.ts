@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { getFastServerUser } from '@/lib/supabase/auth-fast';
 import { sendEventReminderEmail } from '@/lib/email';
 import { formatDate } from '@/lib/utils';
 
@@ -15,6 +16,48 @@ async function handleReminders(request: NextRequest) {
   const adminClient = createAdminClient();
   const url = new URL(request.url);
   const targetEventId = url.searchParams.get('eventId');
+
+  // Verify caller authorization: valid CRON_SECRET Bearer token OR authenticated admin / event club operator
+  const cronSecret = process.env.CRON_SECRET;
+  const authHeader = request.headers.get('authorization');
+  const hasValidCronSecret = Boolean(cronSecret && authHeader === `Bearer ${cronSecret}`);
+
+  if (!hasValidCronSecret) {
+    const user = await getFastServerUser();
+    if (!user) {
+      return NextResponse.json({ error: 'Unauthorized: organizer session or CRON_SECRET required.' }, { status: 401 });
+    }
+
+    const { data: prof } = await adminClient
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .maybeSingle();
+    const role = prof?.role || (user.user_metadata?.role as string);
+
+    if (role !== 'admin') {
+      if (!targetEventId || role !== 'club') {
+        return NextResponse.json({ error: 'Forbidden: organizer permissions required.' }, { status: 403 });
+      }
+      const { data: evAuth } = await adminClient
+        .from('events')
+        .select('organization_id, created_by')
+        .eq('id', targetEventId)
+        .maybeSingle();
+      if (!evAuth) {
+        return NextResponse.json({ error: 'Event not found.' }, { status: 404 });
+      }
+      const { data: member } = await adminClient
+        .from('organization_members')
+        .select('role, status')
+        .eq('organization_id', evAuth.organization_id)
+        .eq('user_id', user.id)
+        .maybeSingle();
+      if ((!member || member.status === 'suspended') && evAuth.created_by !== user.id) {
+        return NextResponse.json({ error: 'Forbidden: you do not manage this event.' }, { status: 403 });
+      }
+    }
+  }
 
   try {
     const now = new Date();

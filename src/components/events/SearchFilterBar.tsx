@@ -54,19 +54,19 @@ export function SearchFilterBar({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search by event title or keyword..."
-          className="w-full h-10 pl-10 pr-24 rounded-[6px] border border-[#E5E4DF] bg-white text-sm text-[#191B20] placeholder:text-[#686C75]/70 focus:outline-none focus:ring-2 focus:ring-[#3457D5] transition-all"
+          className="w-full h-11 sm:h-10 pl-10 pr-24 rounded-[6px] border border-[#E5E4DF] bg-white text-base sm:text-sm text-[#191B20] placeholder:text-[#686C75]/70 focus:outline-none focus:ring-2 focus:ring-[#3457D5] transition-all"
         />
         <button
           suppressHydrationWarning
           type="submit"
           disabled={isPending}
-          className="absolute right-1.5 h-7 px-2.5 bg-[#3457D5] text-white rounded text-xs font-medium hover:bg-[#2643AA] transition-colors"
+          className="absolute right-1.5 h-8 sm:h-7 px-3 sm:px-2.5 bg-[#3457D5] text-white rounded text-xs font-medium hover:bg-[#2643AA] transition-colors"
         >
           {isPending ? 'Searching...' : 'Search'}
         </button>
       </form>
 
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap">
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap">
         <span className="text-xs uppercase font-semibold tracking-wider text-[#686C75] mr-1 shrink-0">
           Categories:
         </span>

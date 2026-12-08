@@ -4,6 +4,7 @@ import { getCachedActiveClubs } from '@/lib/data/cache';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import { parseClubProfile } from '@/lib/clubProfileHelper';
+import { getServerNowIso } from '@/lib/utils';
 import {
   Building2,
   Calendar,
@@ -89,12 +90,13 @@ export default async function PublicClubsListingPage({ searchParams }: ClubsList
   }
 
   // Compute directory aggregates
+  const nowMs = new Date(getServerNowIso()).getTime();
   const totalClubs = clubs.length;
   let totalUpcomingEvents = 0;
   for (const c of clubs) {
     const pubEvents = c.events?.filter((e: any) => e.status === 'published') || [];
     totalUpcomingEvents += pubEvents.filter(
-      (e: any) => new Date(e.starts_at).getTime() >= Date.now()
+      (e: any) => new Date(e.starts_at).getTime() >= nowMs
     ).length;
   }
 
@@ -178,7 +180,7 @@ export default async function PublicClubsListingPage({ searchParams }: ClubsList
                 name="q"
                 defaultValue={q || ''}
                 placeholder="Search clubs by name, tagline, or mission..."
-                className="w-full h-10 pl-9 pr-3 rounded-[6px] border border-[#E5E4DF] bg-white text-xs text-[#191B20] focus:ring-2 focus:ring-[#3457D5] focus:outline-none shadow-xs"
+                className="w-full h-11 sm:h-10 pl-9 pr-3 rounded-[6px] border border-[#E5E4DF] bg-white text-base sm:text-xs text-[#191B20] focus:ring-2 focus:ring-[#3457D5] focus:outline-none shadow-xs"
               />
             </div>
           </form>
@@ -195,7 +197,7 @@ export default async function PublicClubsListingPage({ searchParams }: ClubsList
         </div>
 
         {/* Category Pills */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 text-xs">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-[#686C75] shrink-0 mr-1 flex items-center gap-1">
             <Filter className="w-3 h-3" /> Filter:
           </span>
@@ -230,7 +232,7 @@ export default async function PublicClubsListingPage({ searchParams }: ClubsList
           {clubs.map((club: any) => {
             const publishedEvents = club.events?.filter((e: any) => e.status === 'published') || [];
             const upcomingCount = publishedEvents.filter(
-              (e: any) => new Date(e.starts_at).getTime() >= Date.now()
+              (e: any) => new Date(e.starts_at).getTime() >= nowMs
             ).length;
             const isMyClub = userClubIds.includes(club.id);
 
@@ -254,6 +256,8 @@ export default async function PublicClubsListingPage({ searchParams }: ClubsList
                           <img
                             src={photoUrl}
                             alt={club.name}
+                            loading="lazy"
+                            decoding="async"
                             className="w-full h-full object-cover"
                           />
                         ) : (

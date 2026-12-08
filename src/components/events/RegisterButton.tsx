@@ -7,7 +7,7 @@ import { registerForEventAction } from '@/lib/actions/registration';
 import { CustomQuestionsModal } from '@/components/events/CustomQuestionsModal';
 import { createPaymentOrderAction, verifyPaymentAction } from '@/lib/actions/payments';
 import type { CustomQuestion } from '@/types/database';
-import { CheckCircle2, AlertCircle, Clock, Users, CreditCard, Smartphone } from 'lucide-react';
+import { CheckCircle2, AlertCircle, Clock, Users, CreditCard } from 'lucide-react';
 
 interface RegisterButtonProps {
   eventId: string;
@@ -397,7 +397,7 @@ export function RegisterButton({
         >
           {isPaid && price > 0 ? (
             <span className="flex items-center gap-1.5">
-              <CreditCard className="w-4 h-4" /> Pay & Register (₹{price})
+              <CreditCard className="w-4 h-4" /> Pay &amp; Register (₹{price})
             </span>
           ) : (
             'Claim Attendee Pass'

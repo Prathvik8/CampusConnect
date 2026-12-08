@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { Calendar, Compass, LayoutDashboard, User, Shield, Users, LogOut, Building2, RotateCcw, IndianRupee, CreditCard, QrCode, Menu, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { createClient } from '@/lib/supabase/client';
@@ -11,6 +11,7 @@ import type { UserRole } from '@/types/database';
 
 export function Navigation() {
   const pathname = usePathname();
+  const router = useRouter();
   const [user, setUser] = useState<SupabaseUser | null>(null);
   const [role, setRole] = useState<UserRole>('participant');
   const [loading, setLoading] = useState(true);
@@ -73,21 +74,23 @@ export function Navigation() {
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
-    window.location.href = '/';
+    router.push('/');
+    router.refresh();
   };
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-[#E5E4DF] bg-[#F7F6F2]/95 backdrop-blur-sm">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        <div className="flex items-center gap-8">
-          <Link href="/" className="flex items-center gap-2.5 group">
+        <div className="flex items-center gap-4 sm:gap-8 min-w-0">
+          <Link href="/" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2 sm:gap-2.5 group min-w-0">
             <img
               src="/images/gat-logo.png"
               alt="Global Academy of Technology Logo"
-              className="h-9 w-auto rounded-[4px] bg-white p-0.5 border border-[#E5E4DF] object-contain shrink-0 shadow-xs"
+              decoding="async"
+              className="h-8 sm:h-9 w-auto rounded-[4px] bg-white p-0.5 border border-[#E5E4DF] object-contain shrink-0 shadow-xs"
             />
-            <div className="flex flex-col">
-              <span className="font-semibold text-base tracking-tight text-[#191B20] leading-none">
+            <div className="flex flex-col min-w-0">
+              <span className="font-semibold text-sm sm:text-base tracking-tight text-[#191B20] leading-none truncate">
                 Campus<span className="text-[#3457D5]">Connect</span>
               </span>
               <span className="text-[10px] uppercase font-semibold text-[#686C75] tracking-wider mt-0.5 hidden sm:block">
@@ -270,7 +273,7 @@ export function Navigation() {
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileMenuOpen}
-              className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-[4px] border border-[#E5E4DF] bg-white text-[#191B20] hover:bg-[#F7F6F2] transition-colors"
+              className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-[6px] border border-[#E5E4DF] bg-white text-[#191B20] hover:bg-[#F7F6F2] transition-colors"
             >
               {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
@@ -280,12 +283,12 @@ export function Navigation() {
 
       {/* Mobile Navigation Drawer for normal users */}
       {mobileMenuOpen && (!user || role === 'participant') && (
-        <div className="md:hidden border-t border-[#E5E4DF] bg-[#F7F6F2] px-4 py-3 space-y-1 shadow-sm">
+        <div className="md:hidden border-t border-[#E5E4DF] bg-[#F7F6F2] px-4 py-3 space-y-1 shadow-md">
           <Link
             href="/events"
             onClick={() => setMobileMenuOpen(false)}
             className={cn(
-              'flex items-center gap-2.5 px-3 py-2.5 rounded-[4px] text-sm font-medium transition-colors',
+              'flex items-center gap-2.5 min-h-[44px] px-3 py-2.5 rounded-[6px] text-sm font-medium transition-colors',
               pathname.startsWith('/events')
                 ? 'bg-white text-[#3457D5] font-semibold'
                 : 'text-[#191B20] hover:bg-white'
@@ -299,7 +302,7 @@ export function Navigation() {
             href="/clubs"
             onClick={() => setMobileMenuOpen(false)}
             className={cn(
-              'flex items-center gap-2.5 px-3 py-2.5 rounded-[4px] text-sm font-medium transition-colors',
+              'flex items-center gap-2.5 min-h-[44px] px-3 py-2.5 rounded-[6px] text-sm font-medium transition-colors',
               pathname.startsWith('/clubs')
                 ? 'bg-white text-[#3457D5] font-semibold'
                 : 'text-[#191B20] hover:bg-white'
@@ -315,7 +318,7 @@ export function Navigation() {
                 href="/participant/dashboard"
                 onClick={() => setMobileMenuOpen(false)}
                 className={cn(
-                  'flex items-center gap-2.5 px-3 py-2.5 rounded-[4px] text-sm font-medium transition-colors',
+                  'flex items-center gap-2.5 min-h-[44px] px-3 py-2.5 rounded-[6px] text-sm font-medium transition-colors',
                   pathname.startsWith('/participant')
                     ? 'bg-white text-[#3457D5] font-semibold'
                     : 'text-[#191B20] hover:bg-white'
@@ -328,7 +331,7 @@ export function Navigation() {
                 href="/profile"
                 onClick={() => setMobileMenuOpen(false)}
                 className={cn(
-                  'flex items-center gap-2.5 px-3 py-2.5 rounded-[4px] text-sm font-medium transition-colors',
+                  'flex items-center gap-2.5 min-h-[44px] px-3 py-2.5 rounded-[6px] text-sm font-medium transition-colors',
                   pathname === '/profile'
                     ? 'bg-white text-[#3457D5] font-semibold'
                     : 'text-[#191B20] hover:bg-white'
@@ -337,6 +340,17 @@ export function Navigation() {
                 <User className="w-4 h-4 text-[#3457D5]" />
                 Profile Settings
               </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  void handleSignOut();
+                }}
+                className="w-full flex items-center gap-2.5 min-h-[44px] px-3 py-2.5 rounded-[6px] text-sm font-medium text-[#B43C3C] hover:bg-[#FDF0F0] transition-colors mt-1 border-t border-[#E5E4DF]/70"
+              >
+                <LogOut className="w-4 h-4" />
+                Sign Out
+              </button>
             </>
           )}
 
@@ -345,14 +359,14 @@ export function Navigation() {
               <Link
                 href="/login"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-center py-2.5 rounded-[4px] border border-[#E5E4DF] bg-white text-xs font-semibold uppercase tracking-wider text-[#191B20]"
+                className="flex items-center justify-center min-h-[44px] py-2.5 rounded-[6px] border border-[#E5E4DF] bg-white text-xs font-semibold uppercase tracking-wider text-[#191B20]"
               >
                 Sign In
               </Link>
               <Link
                 href="/signup"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-center py-2.5 rounded-[4px] bg-[#3457D5] text-xs font-semibold uppercase tracking-wider text-white"
+                className="flex items-center justify-center min-h-[44px] py-2.5 rounded-[6px] bg-[#3457D5] text-xs font-semibold uppercase tracking-wider text-white"
               >
                 Join Campus
               </Link>

@@ -44,7 +44,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
   const [regsRes, profileRes] = await Promise.all([
     adminClient
       .from('registrations')
-      .select('id, user_id, status, ticket_token_hash, registered_at, created_at, payment_status, amount_paid, payment_id')
+      .select('*')
       .eq('event_id', rawEvent.id),
     user
       ? adminClient.from('profiles').select('role').eq('id', user.id).maybeSingle()

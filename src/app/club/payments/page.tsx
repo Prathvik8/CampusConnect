@@ -1,7 +1,6 @@
 import { redirect } from 'next/navigation';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getFastServerUser } from '@/lib/supabase/auth-fast';
-import { getSchemaCapabilities } from '@/lib/supabase/schemaCache';
 import { getAuthEmailMap } from '@/lib/supabase/emailCache';
 import Link from 'next/link';
 import { ArrowLeft, CreditCard, ShieldCheck } from 'lucide-react';
@@ -23,15 +22,14 @@ export default async function ClubPaymentsVerificationPage() {
 
   const adminClient = createAdminClient();
 
-  // 1. Fetch role, club memberships, created orgs, and schema capabilities in ONE parallel roundtrip
-  const [{ data: prof }, { data: memberRows }, { data: createdOrgs }, caps] = await Promise.all([
+  // 1. Fetch role, club memberships, and created orgs in ONE parallel roundtrip
+  const [{ data: prof }, { data: memberRows }, { data: createdOrgs }] = await Promise.all([
     adminClient.from('profiles').select('role').eq('id', user.id).maybeSingle(),
     adminClient
       .from('organization_members')
       .select('organization_id, role, organizations(*)')
       .eq('user_id', user.id),
     adminClient.from('organizations').select('*').eq('created_by', user.id),
-    getSchemaCapabilities(adminClient),
   ]);
 
   if (prof?.role === 'admin') {
@@ -63,7 +61,7 @@ export default async function ClubPaymentsVerificationPage() {
   // Fetch club events
   const { data: events } = await adminClient
     .from('events')
-    .select('id, title, is_paid, price, description, starts_at')
+    .select('*')
     .in('organization_id', orgIds)
     .order('created_at', { ascending: false });
 
@@ -73,21 +71,27 @@ export default async function ClubPaymentsVerificationPage() {
   }
 
   const eventIds = (events || []).map((e) => e.id);
-  let paymentRecords: PaymentVerificationRecord[] = [];
+  const paymentRecords: PaymentVerificationRecord[] = [];
 
   if (eventIds.length > 0) {
-    const regCols = caps.hasCustomResponses
-      ? 'id, event_id, user_id, status, ticket_token_hash, payment_id, order_id, payment_status, amount_paid, currency, paid_at, custom_responses, registered_at, created_at, profiles (full_name)'
-      : 'id, event_id, user_id, status, ticket_token_hash, payment_id, order_id, payment_status, amount_paid, currency, paid_at, registered_at, created_at, profiles (full_name)';
-
-    const [{ data: regRows }, emailMap] = await Promise.all([
+    const [regRes, emailMap] = await Promise.all([
       (adminClient as any)
         .from('registrations')
-        .select(regCols)
+        .select('*, profiles (full_name)')
         .in('event_id', eventIds)
         .order('created_at', { ascending: false }),
       getAuthEmailMap(adminClient, 250),
     ]);
+
+    let regRows: any[] = regRes.data || [];
+    if (regRes.error) {
+      const { data: fallbackRegs } = await (adminClient as any)
+        .from('registrations')
+        .select('*')
+        .in('event_id', eventIds)
+        .order('created_at', { ascending: false });
+      regRows = fallbackRegs || [];
+    }
 
     for (const reg of regRows || []) {
       const ev = eventMap.get(reg.event_id);
@@ -106,14 +110,14 @@ export default async function ClubPaymentsVerificationPage() {
 
       if (!isPaymentRelated) continue;
 
-      const prof = reg.profiles as any;
+      const profRow = reg.profiles as any;
       const originalAmount = pDetails.amount_paid > 0 ? pDetails.amount_paid : (evOps.price || 0);
 
       paymentRecords.push({
         id: reg.id,
         userId: reg.user_id,
-        participantName: prof?.full_name || 'Participant',
-        participantEmail: prof?.email || emailMap[reg.user_id] || '—',
+        participantName: profRow?.full_name || 'Participant',
+        participantEmail: profRow?.email || emailMap[reg.user_id] || '—',
         eventId: ev.id,
         eventTitle: ev.title,
         amount: originalAmount,

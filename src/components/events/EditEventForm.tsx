@@ -259,6 +259,9 @@ export function EditEventForm({
 
         {isPaid && (
           <div className="pt-3 border-t border-[#E5E4DF] space-y-4">
+            {hasPaidRegistrations && (
+              <input type="hidden" name="price" value={price} />
+            )}
             <div className="space-y-2">
               <label htmlFor="price" className="block text-xs font-semibold text-[#191B20]">
                 Registration Fee (INR ₹)
@@ -268,7 +271,7 @@ export function EditEventForm({
                 <input
                   type="number"
                   id="price"
-                  name="price"
+                  name={hasPaidRegistrations ? undefined : 'price'}
                   min={1}
                   step={1}
                   disabled={hasPaidRegistrations}
@@ -318,6 +321,9 @@ export function EditEventForm({
               <input type="hidden" name="refund_policy_type" value={refundPolicyType} />
               <input type="hidden" name="refund_percentage" value={refundPercentage} />
               <input type="hidden" name="cancellation_deadline_hours" value={cancellationDeadlineHours} />
+              {hasPaidRegistrations && (
+                <input type="hidden" name="refund_policy_description" value={refundPolicyDesc} />
+              )}
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <button
@@ -445,7 +451,7 @@ export function EditEventForm({
                     </label>
                     <input
                       type="text"
-                      name="refund_policy_description"
+                      name={hasPaidRegistrations ? undefined : 'refund_policy_description'}
                       disabled={hasPaidRegistrations}
                       value={refundPolicyDesc}
                       onChange={(e) => setRefundPolicyDesc(e.target.value)}

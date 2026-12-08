@@ -24,6 +24,16 @@ export function QRScanner({ eventId }: QRScannerProps) {
   const [manualToken, setManualToken] = useState('');
 
   const [stream, setStream] = useState<MediaStream | null>(null);
+  const isScanningRef = useRef(false);
+  const processingRef = useRef(false);
+
+  useEffect(() => {
+    isScanningRef.current = isScanning;
+  }, [isScanning]);
+
+  useEffect(() => {
+    processingRef.current = processing;
+  }, [processing]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -61,6 +71,8 @@ export function QRScanner({ eventId }: QRScannerProps) {
   }, []);
 
   const handleTicketScanned = useCallback(async (payload: string) => {
+    if (processingRef.current) return;
+    processingRef.current = true;
     setProcessing(true);
     try {
       // Call standard REST API route to avoid devtunnel / proxy Server Action CSRF header mismatch
@@ -107,42 +119,59 @@ export function QRScanner({ eventId }: QRScannerProps) {
       }
     } finally {
       setTimeout(() => {
+        processingRef.current = false;
         setProcessing(false);
       }, 2000);
     }
   }, [eventId]);
 
-  const tick = useCallback(() => {
-    if (videoRef.current && videoRef.current.readyState >= 2 && videoRef.current.videoWidth > 0) {
-      const video = videoRef.current;
-      const canvas = canvasRef.current || document.createElement('canvas');
-      
-      // Use efficient resolution for fast QR processing
-      const scanWidth = Math.min(video.videoWidth, 640);
-      const scanHeight = Math.floor((video.videoHeight / video.videoWidth) * scanWidth);
-      
-      canvas.width = scanWidth;
-      canvas.height = scanHeight;
-      const ctx = canvas.getContext('2d', { willReadFrequently: true });
-      if (ctx) {
-        ctx.drawImage(video, 0, 0, scanWidth, scanHeight);
-        const imageData = ctx.getImageData(0, 0, scanWidth, scanHeight);
-        
-        // Attempt detection with inversion fallback
-        const code = jsQR(imageData.data, imageData.width, imageData.height, {
-          inversionAttempts: 'attemptBoth',
-        });
+  useEffect(() => {
+    if (!isScanning) return;
 
-        if (code && code.data && !processing) {
-          console.log('Detected QR Code payload:', code.data);
-          handleTicketScanned(code.data);
+    let cancelled = false;
+    const scanFrame = () => {
+      if (cancelled || !isScanningRef.current) return;
+
+      if (videoRef.current && videoRef.current.readyState >= 2 && videoRef.current.videoWidth > 0) {
+        const video = videoRef.current;
+        const canvas = canvasRef.current || document.createElement('canvas');
+
+        // Use efficient resolution for fast QR processing
+        const scanWidth = Math.min(video.videoWidth, 640);
+        const scanHeight = Math.floor((video.videoHeight / video.videoWidth) * scanWidth);
+
+        canvas.width = scanWidth;
+        canvas.height = scanHeight;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        if (ctx) {
+          ctx.drawImage(video, 0, 0, scanWidth, scanHeight);
+          const imageData = ctx.getImageData(0, 0, scanWidth, scanHeight);
+
+          // Attempt detection with inversion fallback
+          const code = jsQR(imageData.data, imageData.width, imageData.height, {
+            inversionAttempts: 'attemptBoth',
+          });
+
+          if (code && code.data && !processingRef.current) {
+            handleTicketScanned(code.data);
+          }
         }
       }
-    }
-    if (isScanning) {
-      animationFrameRef.current = requestAnimationFrame(tick);
-    }
-  }, [isScanning, processing, handleTicketScanned]);
+
+      if (isScanningRef.current && !cancelled) {
+        animationFrameRef.current = requestAnimationFrame(scanFrame);
+      }
+    };
+
+    animationFrameRef.current = requestAnimationFrame(scanFrame);
+    return () => {
+      cancelled = true;
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current);
+        animationFrameRef.current = null;
+      }
+    };
+  }, [isScanning, handleTicketScanned]);
 
   const startScanner = async () => {
     setPermissionError(null);
@@ -245,17 +274,6 @@ export function QRScanner({ eventId }: QRScannerProps) {
     reader.readAsDataURL(file);
     e.target.value = '';
   };
-
-  useEffect(() => {
-    if (isScanning) {
-      animationFrameRef.current = requestAnimationFrame(tick);
-    }
-    return () => {
-      if (animationFrameRef.current) {
-        cancelAnimationFrame(animationFrameRef.current);
-      }
-    };
-  }, [isScanning, tick]);
 
   // Clean up media tracks on unmount
   useEffect(() => {

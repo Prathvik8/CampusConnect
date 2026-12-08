@@ -67,7 +67,7 @@ export default async function AnalyticsDashboardPage() {
   }
   const eventIds = events?.map((e) => e.id) || [];
 
-  let eventStats: {
+  const eventStats: {
     id: string;
     title: string;
     registered: number;
@@ -81,7 +81,7 @@ export default async function AnalyticsDashboardPage() {
     pendingVerifications: number;
   }[] = [];
 
-  let cancelledRecordsList: Array<{
+  const cancelledRecordsList: Array<{
     id: string;
     participantName: string;
     participantEmail: string;

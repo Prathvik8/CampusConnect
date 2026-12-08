@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { CustomQuestion } from '@/types/database';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -58,6 +58,7 @@ export function CustomQuestionsBuilder({ initialQuestions = [] }: CustomQuestion
   const [newOptions, setNewOptions] = useState('');
   const [newRequired, setNewRequired] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
+  const presetCounterRef = useRef(0);
 
   const handleAddQuestion = () => {
     if (!newLabel.trim()) return;
@@ -87,7 +88,8 @@ export function CustomQuestionsBuilder({ initialQuestions = [] }: CustomQuestion
   };
 
   const handleApplyPreset = (preset: CustomQuestion) => {
-    const uniqueId = `${preset.id}_${Date.now()}`;
+    presetCounterRef.current += 1;
+    const uniqueId = `${preset.id}_${presetCounterRef.current}`;
     setQuestions([...questions, { ...preset, id: uniqueId }]);
   };
 

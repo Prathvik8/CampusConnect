@@ -10,11 +10,13 @@ interface EventCardProps {
     organizations?: { name: string; slug: string } | null;
     registrations_count?: number;
   };
+  nowIso?: string;
 }
 
-export function EventCard({ event }: EventCardProps) {
-  const isPast = new Date(event.ends_at).getTime() < Date.now();
-  const seatsLeft = event.capacity - (event.registrations_count || 0);
+export function EventCard({ event, nowIso }: EventCardProps) {
+  const referenceMs = nowIso ? new Date(nowIso).getTime() : 0;
+  const isPast = referenceMs > 0 ? new Date(event.ends_at).getTime() < referenceMs : false;
+  const seatsLeft = Math.max(0, event.capacity - (event.registrations_count || 0));
   const description = stripHtmlCommentMeta(event.description);
   const { is_paid: isPaid, price } = parseEventOperations(event);
 

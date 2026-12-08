@@ -179,7 +179,7 @@ export function getEffectiveRegistrationStatus(reg: any): 'registered' | 'waitli
   if (
     reg.ticket_token_hash &&
     typeof reg.ticket_token_hash === 'string' &&
-    reg.ticket_token_hash.startsWith('cc_paid_')
+    (reg.ticket_token_hash.startsWith('cc_paid_') || reg.ticket_token_hash.startsWith('cc_upi_paid_'))
   ) {
     return 'registered';
   }

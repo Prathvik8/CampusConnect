@@ -16,8 +16,14 @@ import {
   getEffectiveRegistrationStatus,
   getRegistrationPaymentDetails,
   createPaidPaymentTokenHash,
+  createPendingUpiPaymentTokenHash,
+  createVerifiedUpiPaymentTokenHash,
+  createRejectedUpiPaymentTokenHash,
   getRegistrationWindowState,
 } from '@/lib/eventOperationsHelper';
+import { buildUpiPaymentUri, isValidUpiId } from '@/lib/clubFinanceHelper';
+import { resolveClubReceivingUpi } from '@/lib/clubUpiResolver';
+import QRCode from 'qrcode';
 import { DEFAULT_REFUND_POLICY } from '@/lib/refundPolicyHelper';
 import { sendRegistrationConfirmationEmail } from '@/lib/email';
 import { formatDate } from '@/lib/utils';
@@ -100,7 +106,7 @@ export async function createPaymentOrderAction({
       adminClient.from('events').select('*, organizations(name)').eq('id', eventId).single(),
       adminClient
         .from('registrations')
-        .select('id, user_id, status, ticket_token_hash, payment_status')
+        .select('*')
         .eq('event_id', eventId),
       getSchemaCapabilities(adminClient),
     ]);
@@ -576,5 +582,726 @@ export async function verifyPaymentAction({
       success: false,
       message: err?.message || 'Failed to complete payment verification.',
     };
+  }
+}
+
+export interface DirectUpiCheckoutInfoResult {
+  success: boolean;
+  message?: string;
+  upiId?: string;
+  payeeName?: string;
+  bankName?: string | null;
+  amountInINR?: number;
+  upiUri?: string;
+  qrDataUrl?: string;
+  eventTitle?: string;
+  organizationName?: string;
+}
+
+/**
+ * Generates direct-to-club NPCI UPI checkout URI and QR code for a paid event.
+ * Website collects ₹0 — funds transfer directly from attendee's UPI app to the club's UPI ID.
+ */
+export async function getDirectUpiCheckoutInfoAction({
+  eventId,
+}: {
+  eventId: string;
+}): Promise<DirectUpiCheckoutInfoResult> {
+  try {
+    const user = await getFastServerUser();
+    if (!user) {
+      return { success: false, message: 'Please sign in to register.' };
+    }
+
+    const adminClient = createAdminClient();
+    const [{ data: profile }, { data: rawEvent, error: eventErr }, { data: allEventRegs }] =
+      await Promise.all([
+        adminClient.from('profiles').select('full_name, role').eq('id', user.id).maybeSingle(),
+        adminClient.from('events').select('*, organizations(id, name, description)').eq('id', eventId).single(),
+        adminClient
+          .from('registrations')
+          .select('*')
+          .eq('event_id', eventId),
+      ]);
+
+    if (profile?.role === 'club' || profile?.role === 'admin') {
+      return {
+        success: false,
+        message: 'Club organizers and administrators cannot claim attendee passes.',
+      };
+    }
+
+    if (eventErr || !rawEvent) {
+      return { success: false, message: 'Event does not exist.' };
+    }
+
+    if (rawEvent.status !== 'published') {
+      return { success: false, message: 'Event is not open for registration.' };
+    }
+
+    const regWindow = getRegistrationWindowState(rawEvent);
+    if (regWindow.isClosed) {
+      return { success: false, message: regWindow.reason || 'Registration is closed.' };
+    }
+
+    const eventOps = parseEventOperations(rawEvent);
+    if (!eventOps.is_paid || eventOps.price <= 0) {
+      return { success: false, message: 'This is a free event. No UPI payment needed.' };
+    }
+
+    const existingReg = allEventRegs?.find((r) => r.user_id === user.id);
+    if (existingReg) {
+      const eff = getEffectiveRegistrationStatus(existingReg);
+      const pDetails = getRegistrationPaymentDetails(existingReg, rawEvent);
+      if (eff === 'registered' && pDetails.payment_status === 'paid') {
+        return {
+          success: false,
+          message: 'You already have an active confirmed registration pass for this event.',
+        };
+      }
+    }
+
+    const confirmedCount = (allEventRegs || []).filter(
+      (r) => getEffectiveRegistrationStatus(r) === 'registered'
+    ).length;
+
+    if (confirmedCount >= rawEvent.capacity) {
+      return {
+        success: false,
+        message: 'Event capacity is full.',
+      };
+    }
+
+    const org = (rawEvent as any).organizations;
+    const clubUpi = await resolveClubReceivingUpi(adminClient, rawEvent.organization_id, org);
+
+    if (!clubUpi?.upi_id || !isValidUpiId(clubUpi.upi_id)) {
+      return {
+        success: false,
+        message: `${org?.name || 'The host club'} has not configured a receiving UPI ID yet. Please ask the club organizer to add their UPI ID under Club Payments.`,
+      };
+    }
+
+    const payeeName = clubUpi.account_holder_name || org?.name || 'Campus Club';
+    const refId = `CC${Date.now().toString().slice(-8)}`;
+    const upiUri = buildUpiPaymentUri({
+      upiId: clubUpi.upi_id,
+      payeeName,
+      amount: eventOps.price,
+      transactionNote: `${rawEvent.title} Registration`,
+      transactionRef: refId,
+    });
+
+    const qrDataUrl = await QRCode.toDataURL(upiUri, {
+      width: 260,
+      margin: 1,
+      color: { dark: '#191B20', light: '#FFFFFF' },
+    });
+
+    return {
+      success: true,
+      upiId: clubUpi.upi_id,
+      payeeName,
+      bankName: clubUpi.bank_name || null,
+      amountInINR: eventOps.price,
+      upiUri,
+      qrDataUrl,
+      eventTitle: rawEvent.title,
+      organizationName: org?.name || 'Campus Club',
+    };
+  } catch (err: any) {
+    console.error('Error in getDirectUpiCheckoutInfoAction:', err);
+    return {
+      success: false,
+      message: err?.message || 'Could not load club UPI payment details.',
+    };
+  }
+}
+
+/**
+ * Student submits their UTR / UPI Transaction Reference after paying directly to the club's UPI ID.
+ * Creates or updates a pending_verification registration until the club operator confirms receipt.
+ */
+export async function submitDirectUpiPaymentAction({
+  eventId,
+  utrNumber,
+  participantUpi,
+  customResponses = {},
+}: {
+  eventId: string;
+  utrNumber: string;
+  participantUpi?: string;
+  customResponses?: Record<string, any>;
+}): Promise<{ success: boolean; message: string; registrationId?: string }> {
+  try {
+    const user = await getFastServerUser();
+    if (!user) {
+      return { success: false, message: 'Authentication required to submit payment.' };
+    }
+
+    const cleanUtr = utrNumber?.trim().toUpperCase();
+    if (!cleanUtr || !/^[A-Z0-9-]{8,40}$/.test(cleanUtr)) {
+      return {
+        success: false,
+        message: 'Please enter a valid 12-digit UPI UTR / Transaction Reference ID (8–40 letters/digits).',
+      };
+    }
+
+    const cleanSenderUpi = participantUpi?.trim() || null;
+    if (cleanSenderUpi && !isValidUpiId(cleanSenderUpi)) {
+      return {
+        success: false,
+        message: 'Invalid payer UPI ID format (expected e.g. yourname@okicici).',
+      };
+    }
+
+    const adminClient = createAdminClient();
+    const [{ data: profile }, { data: rawEvent, error: eventErr }, regsRes, caps] =
+      await Promise.all([
+        adminClient.from('profiles').select('full_name, role').eq('id', user.id).maybeSingle(),
+        adminClient.from('events').select('*, organizations(id, name, description)').eq('id', eventId).single(),
+        adminClient
+          .from('registrations')
+          .select('*')
+          .eq('event_id', eventId),
+        getSchemaCapabilities(adminClient),
+      ]);
+
+    const allEventRegs = regsRes.data || [];
+
+    if (profile?.role === 'club' || profile?.role === 'admin') {
+      return { success: false, message: 'Club and admin accounts cannot register as attendees.' };
+    }
+
+    // Ensure FK target exists in public.profiles for older/OAuth accounts
+    if (!profile) {
+      await adminClient.from('profiles').upsert(
+        {
+          id: user.id,
+          email: user.email || `${user.id}@campusconnect.local`,
+          full_name:
+            user.user_metadata?.full_name ||
+            user.user_metadata?.name ||
+            user.email?.split('@')[0] ||
+            'Participant',
+          role: 'participant',
+        } as any,
+        { onConflict: 'id', ignoreDuplicates: true }
+      );
+    }
+
+    if (eventErr || !rawEvent) {
+      return { success: false, message: 'Event not found.' };
+    }
+
+    if (rawEvent.status !== 'published') {
+      return { success: false, message: 'Event is not open for registration.' };
+    }
+
+    const regWindow = getRegistrationWindowState(rawEvent);
+    if (regWindow.isClosed) {
+      return { success: false, message: regWindow.reason || 'Registration deadline has passed.' };
+    }
+
+    const eventOps = parseEventOperations(rawEvent);
+    if (!eventOps.is_paid || eventOps.price <= 0) {
+      return { success: false, message: 'This event does not require paid verification.' };
+    }
+
+    const clubUpi = await resolveClubReceivingUpi(
+      adminClient,
+      rawEvent.organization_id,
+      (rawEvent as any).organizations
+    );
+    if (!clubUpi?.upi_id) {
+      return {
+        success: false,
+        message: 'Club has not configured a receiving UPI ID yet.',
+      };
+    }
+
+    const existingRegFromList = allEventRegs.find((r) => r.user_id === user.id);
+    const existingReg =
+      existingRegFromList ||
+      (
+        await adminClient
+          .from('registrations')
+          .select('*')
+          .eq('event_id', eventId)
+          .eq('user_id', user.id)
+          .maybeSingle()
+      ).data;
+
+    if (existingReg) {
+      const eff = getEffectiveRegistrationStatus(existingReg);
+      const pDetails = getRegistrationPaymentDetails(existingReg, rawEvent);
+      if (eff === 'registered' && pDetails.payment_status === 'paid') {
+        return {
+          success: false,
+          message: 'Your registration for this event is already confirmed.',
+        };
+      }
+    }
+
+    // Check duplicate UTR across registrations for this event
+    const duplicateSameEvent = allEventRegs.find((r) => {
+      if (r.user_id === user.id) return false;
+      const d = getRegistrationPaymentDetails(r, rawEvent);
+      return (
+        d.payment_id?.toUpperCase() === cleanUtr ||
+        d.utr_number?.toUpperCase() === cleanUtr
+      );
+    });
+    if (duplicateSameEvent) {
+      return {
+        success: false,
+        message: 'This UTR / Transaction Reference ID has already been submitted by another attendee.',
+      };
+    }
+
+    const confirmedCount = allEventRegs.filter(
+      (r) => getEffectiveRegistrationStatus(r) === 'registered'
+    ).length;
+    if (confirmedCount >= rawEvent.capacity) {
+      return { success: false, message: 'Event capacity is full.' };
+    }
+
+    const nowIso = new Date().toISOString();
+    const pendingOrderId = `upi_${Date.now()}_${user.id.substring(0, 6)}`;
+    const nonce = Math.random().toString(36).substring(2, 6);
+    const tokenSeed = `upi_${eventId.substring(0, 6)}_${user.id.substring(0, 6)}_${nonce}`;
+    const pendingTokenHash = createPendingUpiPaymentTokenHash(tokenSeed, {
+      amount: eventOps.price,
+      utrNumber: cleanUtr,
+      participantUpi: cleanSenderUpi,
+      submittedAt: nowIso,
+    });
+
+    const customWithPayment = {
+      ...customResponses,
+      _payment: {
+        payment_status: 'pending_verification',
+        payment_method: 'upi_direct',
+        amount_paid: eventOps.price,
+        currency: 'INR',
+        order_id: pendingOrderId,
+        payment_id: cleanUtr,
+        upi_ref: cleanUtr,
+        participant_upi: cleanSenderUpi,
+        club_upi_id: clubUpi.upi_id,
+        submitted_at: nowIso,
+      },
+    };
+
+    const minimalBase = {
+      status: 'cancelled', // Pending club verification of UTR
+      ticket_token_hash: pendingTokenHash,
+      registered_at: nowIso,
+    };
+    const withCustomBase = caps.hasCustomResponses
+      ? { ...minimalBase, custom_responses: customWithPayment }
+      : minimalBase;
+    const withPaymentCols = {
+      ...withCustomBase,
+      payment_status: 'pending_verification',
+      amount_paid: eventOps.price,
+      currency: 'INR',
+      order_id: pendingOrderId,
+      payment_id: cleanUtr,
+    };
+
+    const updateExistingRegistration = async (targetId: string) => {
+      const attempts = [
+        { ...withPaymentCols, cancelled_at: null },
+        { ...withCustomBase, cancelled_at: null },
+        { ...minimalBase, cancelled_at: null },
+      ];
+      let errOut: any = null;
+      for (const payload of attempts) {
+        const { data, error } = await adminClient
+          .from('registrations')
+          .update(payload as any)
+          .eq('id', targetId)
+          .select('id')
+          .single();
+        if (!error && data?.id) {
+          return { id: data.id, error: null };
+        }
+        errOut = error;
+      }
+      return { id: '', error: errOut };
+    };
+
+    let registrationId = '';
+    let lastDbError: any = null;
+
+    if (existingReg) {
+      const updRes = await updateExistingRegistration(existingReg.id);
+      registrationId = updRes.id;
+      lastDbError = updRes.error;
+    } else {
+      const insertAttempts = [
+        { event_id: eventId, user_id: user.id, ...withPaymentCols },
+        { event_id: eventId, user_id: user.id, ...withCustomBase },
+        { event_id: eventId, user_id: user.id, ...minimalBase },
+      ];
+
+      for (const payload of insertAttempts) {
+        const { data, error } = await adminClient
+          .from('registrations')
+          .insert(payload as any)
+          .select('id')
+          .single();
+
+        if (!error && data?.id) {
+          registrationId = data.id;
+          lastDbError = null;
+          break;
+        }
+
+        lastDbError = error;
+
+        // If row already existed due to race or partial select, update that existing row cleanly
+        if (error?.code === '23505') {
+          const { data: raceRow } = await adminClient
+            .from('registrations')
+            .select('id')
+            .eq('event_id', eventId)
+            .eq('user_id', user.id)
+            .maybeSingle();
+          if (raceRow?.id) {
+            const updRes = await updateExistingRegistration(raceRow.id);
+            registrationId = updRes.id;
+            lastDbError = updRes.error;
+            if (registrationId) break;
+          }
+        }
+      }
+    }
+
+    if (!registrationId) {
+      console.error('submitDirectUpiPaymentAction DB failure:', lastDbError);
+      return {
+        success: false,
+        message: lastDbError?.message
+          ? `Failed to save your UPI submission: ${lastDbError.message}`
+          : 'Failed to save your UPI submission. Please try again.',
+      };
+    }
+
+    revalidateAllEventPaths(eventId);
+
+    return {
+      success: true,
+      registrationId,
+      message: 'UPI transaction reference submitted! Your QR pass will activate once the club verifies receipt.',
+    };
+  } catch (err: any) {
+    console.error('Error in submitDirectUpiPaymentAction:', err);
+    return {
+      success: false,
+      message: err?.message || 'Failed to submit UPI payment reference.',
+    };
+  }
+}
+
+/**
+ * Club Operator verifies a pending Direct-to-Club UPI payment and issues the confirmed QR pass.
+ * Administrators are strictly blocked from accessing or verifying club payments.
+ */
+export async function verifyDirectUpiPaymentAction({
+  registrationId,
+}: {
+  registrationId: string;
+}): Promise<{ success: boolean; message: string }> {
+  try {
+    const user = await getFastServerUser();
+    if (!user) {
+      return { success: false, message: 'Authentication required.' };
+    }
+
+    const adminClient = createAdminClient();
+    const [{ data: profile }, { data: reg, error: regErr }, caps] = await Promise.all([
+      adminClient.from('profiles').select('role').eq('id', user.id).maybeSingle(),
+      adminClient
+        .from('registrations')
+        .select('*, events(*, organizations(name))')
+        .eq('id', registrationId)
+        .single(),
+      getSchemaCapabilities(adminClient),
+    ]);
+
+    if (profile?.role === 'admin') {
+      return {
+        success: false,
+        message: 'Access Denied: Administrators cannot verify club payments.',
+      };
+    }
+
+    if (regErr || !reg || !reg.events) {
+      return { success: false, message: 'Registration record not found.' };
+    }
+
+    const event = reg.events as any;
+    const { data: membership } = await adminClient
+      .from('organization_members')
+      .select('role, status')
+      .eq('organization_id', event.organization_id)
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    if ((!membership || membership.status === 'suspended') && event.created_by !== user.id) {
+      return { success: false, message: 'Unauthorized: Only designated club organizers can verify payments.' };
+    }
+
+    const { data: allRegs } = await adminClient
+      .from('registrations')
+      .select('id, status, ticket_token_hash')
+      .eq('event_id', event.id);
+
+    const confirmedCount = (allRegs || []).filter(
+      (r) => r.id !== reg.id && getEffectiveRegistrationStatus(r) === 'registered'
+    ).length;
+
+    if (confirmedCount >= event.capacity) {
+      return {
+        success: false,
+        message: 'Cannot approve payment: event capacity is already full.',
+      };
+    }
+
+    const pDetails = getRegistrationPaymentDetails(reg, event);
+    const eventOps = parseEventOperations(event);
+    const amountPaid = pDetails.amount_paid > 0 ? pDetails.amount_paid : eventOps.price || 0;
+    const utr = pDetails.utr_number || pDetails.payment_id || `UPI_${reg.id.substring(0, 8)}`;
+    const nowIso = new Date().toISOString();
+
+    const rawToken = generateTicketToken();
+    const tokenHashSeed = hashTicketToken(rawToken);
+    const verifiedHash = createVerifiedUpiPaymentTokenHash(tokenHashSeed, {
+      amount: amountPaid,
+      utrNumber: utr,
+      proofUrl: pDetails.proof_url || null,
+      verifiedAt: nowIso,
+      verifiedBy: user.id,
+    });
+
+    const existingCustom =
+      reg.custom_responses && typeof reg.custom_responses === 'object' && !Array.isArray(reg.custom_responses)
+        ? (reg.custom_responses as Record<string, any>)
+        : {};
+
+    const updatedCustom = {
+      ...existingCustom,
+      _payment: {
+        ...(existingCustom._payment || {}),
+        payment_status: 'paid',
+        payment_method: 'upi_direct',
+        amount_paid: amountPaid,
+        currency: 'INR',
+        payment_id: utr,
+        upi_ref: utr,
+        paid_at: nowIso,
+        verified_at: nowIso,
+        verified_by: user.id,
+      },
+    };
+
+    const minimalUpdate = {
+      status: 'registered',
+      ticket_token_hash: verifiedHash,
+      registered_at: nowIso,
+      cancelled_at: null,
+    };
+    const baseUpdate: Record<string, any> = caps.hasCustomResponses
+      ? { ...minimalUpdate, custom_responses: updatedCustom }
+      : minimalUpdate;
+
+    const { error: fullUpdErr } = await adminClient
+      .from('registrations')
+      .update({
+        ...baseUpdate,
+        payment_status: 'paid',
+        amount_paid: amountPaid,
+        currency: 'INR',
+        payment_id: utr,
+        paid_at: nowIso,
+      } as any)
+      .eq('id', reg.id);
+
+    if (fullUpdErr) {
+      const { error: fbErr } = await adminClient
+        .from('registrations')
+        .update(baseUpdate as any)
+        .eq('id', reg.id);
+      if (fbErr) {
+        const { error: minErr } = await adminClient
+          .from('registrations')
+          .update(minimalUpdate as any)
+          .eq('id', reg.id);
+        if (minErr) {
+          return { success: false, message: minErr.message || 'Failed to verify payment.' };
+        }
+      }
+    }
+
+    // Dispatch ticket confirmation email
+    try {
+      const [{ data: studentProfile }, authUserRes] = await Promise.all([
+        adminClient.from('profiles').select('full_name').eq('id', reg.user_id).maybeSingle(),
+        adminClient.auth.admin.getUserById(reg.user_id),
+      ]);
+      const studentEmail = authUserRes.data?.user?.email;
+      const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+      if (studentEmail) {
+        await sendRegistrationConfirmationEmail({
+          to: studentEmail,
+          studentName: studentProfile?.full_name || 'Participant',
+          eventTitle: event.title,
+          organizationName: event.organizations?.name || 'Campus Club',
+          startsAt: formatDate(event.starts_at),
+          venue: event.venue,
+          ticketUrl: `${siteUrl}/tickets/${reg.id}`,
+          isWaitlisted: false,
+        });
+      }
+    } catch (e) {
+      console.warn('Could not send confirmation email after UPI verification:', e);
+    }
+
+    revalidateAllEventPaths(event.id);
+    revalidatePath(`/tickets/${reg.id}`);
+
+    return {
+      success: true,
+      message: `UPI payment (UTR: ${utr}) verified! Attendee QR pass is now active.`,
+    };
+  } catch (err: any) {
+    console.error('Error in verifyDirectUpiPaymentAction:', err);
+    return { success: false, message: err?.message || 'Failed to verify UPI payment.' };
+  }
+}
+
+/**
+ * Club Operator rejects an invalid/unmatched Direct-to-Club UPI submission.
+ */
+export async function rejectDirectUpiPaymentAction({
+  registrationId,
+  reason = 'Payment not found in club UPI bank statement.',
+}: {
+  registrationId: string;
+  reason?: string;
+}): Promise<{ success: boolean; message: string }> {
+  try {
+    const user = await getFastServerUser();
+    if (!user) {
+      return { success: false, message: 'Authentication required.' };
+    }
+
+    const adminClient = createAdminClient();
+    const [{ data: profile }, { data: reg, error: regErr }, caps] = await Promise.all([
+      adminClient.from('profiles').select('role').eq('id', user.id).maybeSingle(),
+      adminClient
+        .from('registrations')
+        .select('*, events(*)')
+        .eq('id', registrationId)
+        .single(),
+      getSchemaCapabilities(adminClient),
+    ]);
+
+    if (profile?.role === 'admin') {
+      return {
+        success: false,
+        message: 'Access Denied: Administrators cannot manage club payments.',
+      };
+    }
+
+    if (regErr || !reg || !reg.events) {
+      return { success: false, message: 'Registration record not found.' };
+    }
+
+    const event = reg.events as any;
+    const { data: membership } = await adminClient
+      .from('organization_members')
+      .select('role, status')
+      .eq('organization_id', event.organization_id)
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    if ((!membership || membership.status === 'suspended') && event.created_by !== user.id) {
+      return { success: false, message: 'Unauthorized: Only designated club organizers can reject payments.' };
+    }
+
+    const pDetails = getRegistrationPaymentDetails(reg, event);
+    const eventOps = parseEventOperations(event);
+    const amountPaid = pDetails.amount_paid > 0 ? pDetails.amount_paid : eventOps.price || 0;
+    const utr = pDetails.utr_number || pDetails.payment_id || null;
+    const nowIso = new Date().toISOString();
+
+    const rejectedHash = createRejectedUpiPaymentTokenHash(`rej_${reg.id}`, {
+      amount: amountPaid,
+      utrNumber: utr,
+      reason,
+      rejectedAt: nowIso,
+    });
+
+    const existingCustom =
+      reg.custom_responses && typeof reg.custom_responses === 'object' && !Array.isArray(reg.custom_responses)
+        ? (reg.custom_responses as Record<string, any>)
+        : {};
+
+    const updatedCustom = {
+      ...existingCustom,
+      _payment: {
+        ...(existingCustom._payment || {}),
+        payment_status: 'rejected',
+        payment_method: 'upi_direct',
+        rejection_reason: reason,
+      },
+    };
+
+    const minimalUpdate = {
+      status: 'cancelled',
+      ticket_token_hash: rejectedHash,
+      cancelled_at: nowIso,
+    };
+    const baseUpdate: Record<string, any> = caps.hasCustomResponses
+      ? { ...minimalUpdate, custom_responses: updatedCustom }
+      : minimalUpdate;
+
+    const { error: fullUpdErr } = await adminClient
+      .from('registrations')
+      .update({
+        ...baseUpdate,
+        payment_status: 'rejected',
+      } as any)
+      .eq('id', reg.id);
+
+    if (fullUpdErr) {
+      const { error: fbErr } = await adminClient
+        .from('registrations')
+        .update(baseUpdate as any)
+        .eq('id', reg.id);
+      if (fbErr) {
+        const { error: minErr } = await adminClient
+          .from('registrations')
+          .update(minimalUpdate as any)
+          .eq('id', reg.id);
+        if (minErr) {
+          return { success: false, message: minErr.message || 'Failed to reject payment.' };
+        }
+      }
+    }
+
+    revalidateAllEventPaths(event.id);
+    revalidatePath(`/tickets/${reg.id}`);
+
+    return {
+      success: true,
+      message: 'UPI submission marked as rejected. Attendee can re-submit a valid transaction reference.',
+    };
+  } catch (err: any) {
+    console.error('Error in rejectDirectUpiPaymentAction:', err);
+    return { success: false, message: err?.message || 'Failed to reject UPI submission.' };
   }
 }

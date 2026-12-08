@@ -1,7 +1,14 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { Navigation } from '@/components/navigation/Navigation';
 import { DeveloperFooterCredit } from '@/components/DeveloperBadge';
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#F7F6F2',
+};
 
 export const metadata: Metadata = {
   title: 'CampusConnect — Global Academy of Technology, Bengaluru',
@@ -19,12 +26,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="antialiased min-h-screen flex flex-col bg-[#F7F6F2] text-[#191B20]" suppressHydrationWarning>
+      <body className="antialiased min-h-screen flex flex-col bg-[#F7F6F2] text-[#191B20] overflow-x-hidden" suppressHydrationWarning>
         <Navigation />
-        <main className="flex-1">
+        <main className="flex-1 w-full">
           {children}
         </main>
-        <footer className="border-t border-[#E5E4DF] bg-white py-8 sm:py-10 mt-20">
+        <footer className="border-t border-[#E5E4DF] bg-white py-8 sm:py-10 mt-12 sm:mt-20">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 text-xs text-[#686C75]">
             <div className="flex items-center gap-3">
               <img
