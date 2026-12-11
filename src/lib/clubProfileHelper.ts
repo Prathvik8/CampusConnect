@@ -25,7 +25,7 @@ export function parseClubProfile(org: any): ParsedClubProfile {
   let aboutUs = org.about_us || null;
 
   const rawDesc = org.description || '';
-  let cleanDesc = rawDesc;
+  let cleanDesc = rawDesc.replace(/<!--cc_finance:[\s\S]*?-->\s*/g, '').trim();
 
   if (rawDesc.includes('<!--cc_profile:')) {
     try {
@@ -36,9 +36,9 @@ export function parseClubProfile(org: any): ParsedClubProfile {
         if (!shortDesc && meta.tagline) shortDesc = meta.tagline;
         if (!aboutUs && meta.about_us) aboutUs = meta.about_us;
       }
-      cleanDesc = rawDesc.replace(/<!--cc_profile:[\s\S]*?-->\s*/, '').trim();
+      cleanDesc = cleanDesc.replace(/<!--cc_profile:[\s\S]*?-->\s*/g, '').trim();
     } catch {
-      cleanDesc = rawDesc;
+      cleanDesc = cleanDesc.trim();
     }
   }
 

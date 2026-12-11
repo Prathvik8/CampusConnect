@@ -10,11 +10,12 @@ import {
   ClubUpiDetails,
   ClubSettlementRecord,
 } from '@/lib/clubFinanceHelper';
-import { revalidatePath, revalidateTag } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 
 function revalidateSettlementPaths() {
-  revalidateTag('clubs', 'max');
-  revalidateTag('events', 'max');
+  updateTag('clubs');
+  updateTag('events');
+  revalidatePath('/');
   revalidatePath('/clubs');
   revalidatePath('/events');
   revalidatePath('/club/dashboard');
@@ -107,9 +108,10 @@ export async function saveClubUpiAction({
     };
 
     // 1. Try upserting into public.club_upi_details table only if table exists
+    let upiTableSaved = false;
     if (caps.hasClubUpiTable) {
       try {
-        await (adminClient as any).from('club_upi_details').upsert(
+        const { error: upiTableErr } = await (adminClient as any).from('club_upi_details').upsert(
           {
             organization_id: organizationId,
             upi_id: trimmedUpi,
@@ -122,10 +124,12 @@ export async function saveClubUpiAction({
           },
           { onConflict: 'organization_id' }
         );
+        if (!upiTableErr) upiTableSaved = true;
       } catch {}
     }
 
     // 2. Persist in organization description
+    let orgFallbackSaved = false;
     if (org) {
       const parsed = parseClubFinancials(org);
       const enriched = serializeClubFinancialsFallback(parsed.cleanDescription, {
@@ -133,10 +137,15 @@ export async function saveClubUpiAction({
         settlements: parsed.settlements,
       });
 
-      await adminClient
+      const { error: orgUpdateErr } = await adminClient
         .from('organizations')
         .update({ description: enriched })
         .eq('id', organizationId);
+      if (!orgUpdateErr) orgFallbackSaved = true;
+    }
+
+    if (!upiTableSaved && !orgFallbackSaved) {
+      return { success: false, message: 'Failed to persist receiving UPI ID. Please try again.' };
     }
 
     // 3. Log audit event
@@ -154,7 +163,7 @@ export async function saveClubUpiAction({
 
     return {
       success: true,
-      message: 'Club UPI ID saved! Student payments for paid events will now go 100% directly to this UPI ID.',
+      message: 'Club receiving UPI ID saved successfully!',
     };
   } catch (err: any) {
     console.error('Error saving club UPI:', err);

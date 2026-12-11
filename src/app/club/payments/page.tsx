@@ -1,17 +1,22 @@
 import { redirect } from 'next/navigation';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getFastServerUser } from '@/lib/supabase/auth-fast';
+import { getSchemaCapabilities } from '@/lib/supabase/schemaCache';
 import { getAuthEmailMap } from '@/lib/supabase/emailCache';
+import { parseClubFinancials, type ClubUpiDetails } from '@/lib/clubFinanceHelper';
 import Link from 'next/link';
 import { ArrowLeft, CreditCard, ShieldCheck } from 'lucide-react';
 import {
   parseEventOperations,
   getRegistrationPaymentDetails,
 } from '@/lib/eventOperationsHelper';
+import { ClubReceivingUpiCard } from '@/components/club/ClubReceivingUpiCard';
 import {
   ClubPaymentVerificationTable,
   PaymentVerificationRecord,
 } from '@/components/club/ClubPaymentVerificationTable';
+
+export const dynamic = 'force-dynamic';
 
 export default async function ClubPaymentsVerificationPage() {
   const user = await getFastServerUser();
@@ -22,14 +27,15 @@ export default async function ClubPaymentsVerificationPage() {
 
   const adminClient = createAdminClient();
 
-  // 1. Fetch role, club memberships, and created orgs in ONE parallel roundtrip
-  const [{ data: prof }, { data: memberRows }, { data: createdOrgs }] = await Promise.all([
+  // 1. Fetch role, club memberships, created orgs, and schema capabilities in ONE parallel roundtrip
+  const [{ data: prof }, { data: memberRows }, { data: createdOrgs }, caps] = await Promise.all([
     adminClient.from('profiles').select('role').eq('id', user.id).maybeSingle(),
     adminClient
       .from('organization_members')
       .select('organization_id, role, organizations(*)')
       .eq('user_id', user.id),
     adminClient.from('organizations').select('*').eq('created_by', user.id),
+    getSchemaCapabilities(adminClient),
   ]);
 
   if (prof?.role === 'admin') {
@@ -61,12 +67,34 @@ export default async function ClubPaymentsVerificationPage() {
     );
   }
 
-  // Fetch club events
-  const { data: events } = await adminClient
-    .from('events')
-    .select('*')
-    .in('organization_id', orgIds)
-    .order('created_at', { ascending: false });
+  // Fetch club receiving UPI details and club events in parallel
+  const [upiTableRes, { data: events }] = await Promise.all([
+    caps.hasClubUpiTable
+      ? (adminClient as any)
+          .from('club_upi_details')
+          .select('*')
+          .eq('organization_id', primaryClub.id)
+          .maybeSingle()
+      : Promise.resolve({ data: null }),
+    adminClient
+      .from('events')
+      .select('*')
+      .in('organization_id', orgIds)
+      .order('created_at', { ascending: false }),
+  ]);
+
+  const fallbackUpi = parseClubFinancials(primaryClub).upiDetails;
+  const clubUpi: ClubUpiDetails | null = upiTableRes?.data?.upi_id
+    ? {
+        upi_id: upiTableRes.data.upi_id,
+        account_holder_name: upiTableRes.data.account_holder_name || primaryClub.name,
+        bank_name: upiTableRes.data.bank_name || null,
+        status: upiTableRes.data.status || 'verified',
+        rejection_reason: upiTableRes.data.rejection_reason || null,
+        submitted_at: upiTableRes.data.submitted_at,
+        verified_at: upiTableRes.data.verified_at,
+      }
+    : fallbackUpi;
 
   const eventMap = new Map<string, any>();
   for (const e of events || []) {
@@ -184,6 +212,13 @@ export default async function ClubPaymentsVerificationPage() {
           <ShieldCheck className="w-4 h-4" /> Auto-Verified Gateway
         </span>
       </div>
+
+      {/* Receiving UPI ID Configuration Section */}
+      <ClubReceivingUpiCard
+        organizationId={primaryClub.id}
+        clubName={primaryClub.name}
+        initialUpi={clubUpi}
+      />
 
       {/* Payments Table */}
       <ClubPaymentVerificationTable

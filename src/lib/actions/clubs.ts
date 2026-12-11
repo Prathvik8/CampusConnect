@@ -5,6 +5,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { revalidatePath, updateTag } from 'next/cache';
 import type { Database } from '@/types/database';
 import { serializeClubProfileFallback } from '@/lib/clubProfileHelper';
+import { parseClubFinancials, serializeClubFinancialsFallback } from '@/lib/clubFinanceHelper';
 import { persistUploadedImage } from '@/lib/storage/uploadImage';
 
 type OrganizationUpdate = Database['public']['Tables']['organizations']['Update'];
@@ -108,13 +109,23 @@ export async function updateClubProfileAction(formData: FormData): Promise<ClubP
     `club-${clubRecord.slug}`
   );
 
+  // Preserve any club financial metadata (e.g. receiving UPI details) embedded in description
+  const existingFinancials = parseClubFinancials(clubRecord);
+  const nextVisibleDesc = shortDescription || (aboutUs ? aboutUs.slice(0, 240) : existingFinancials.cleanDescription);
+  const syncedDesc =
+    existingFinancials.upiDetails || existingFinancials.settlements.length > 0
+      ? serializeClubFinancialsFallback(nextVisibleDesc, {
+          upi: existingFinancials.upiDetails,
+          settlements: existingFinancials.settlements,
+        })
+      : nextVisibleDesc;
+
   // 3. Attempt update with new columns (profile_photo_url, short_description, about_us)
   const fullUpdatePayload: OrganizationUpdate = {
     profile_photo_url: profilePhotoUrl,
     short_description: shortDescription,
     about_us: aboutUs,
-    // Keep description in sync with short_description or about_us as fallback
-    description: shortDescription || (aboutUs ? aboutUs.slice(0, 240) : clubRecord.description),
+    description: syncedDesc,
     official_email: officialEmail,
     institution_name: institutionName,
   };
@@ -128,9 +139,17 @@ export async function updateClubProfileAction(formData: FormData): Promise<ClubP
     // If error code is 42703 (undefined column in Postgres), fallback to serializing profile into description
     if (fullUpdateErr.code === '42703' || fullUpdateErr.message?.includes('column')) {
       console.warn('Migration 003 columns not yet active in Postgres. Persisting photo & bio via description fallback:', fullUpdateErr.message);
-      
+
+      const baseForProfile =
+        existingFinancials.upiDetails || existingFinancials.settlements.length > 0
+          ? serializeClubFinancialsFallback(nextVisibleDesc, {
+              upi: existingFinancials.upiDetails,
+              settlements: existingFinancials.settlements,
+            })
+          : nextVisibleDesc;
+
       const serializedDesc = serializeClubProfileFallback(
-        shortDescription || (aboutUs ? aboutUs.slice(0, 240) : clubRecord.description || ''),
+        baseForProfile,
         {
           photo: profilePhotoUrl,
           tagline: shortDescription,
