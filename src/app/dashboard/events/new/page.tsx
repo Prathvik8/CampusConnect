@@ -14,25 +14,26 @@ export default async function NewEventPage() {
 
   const adminClient = createAdminClient();
 
-  const [{ data: profile }, { data: memberRows }] = await Promise.all([
+  const [{ data: profile }, { data: memberRows }, { data: createdOrgs }] = await Promise.all([
     adminClient.from('profiles').select('role').eq('id', user.id).maybeSingle(),
     adminClient
       .from('organization_members')
-      .select('organization_id, organizations(id, name, status)')
+      .select('organization_id, status, organizations(id, name, status)')
       .eq('user_id', user.id),
+    adminClient
+      .from('organizations')
+      .select('id, name, status')
+      .eq('created_by', user.id),
   ]);
+
+  if (profile?.role === 'participant') {
+    redirect('/participant/dashboard');
+  }
 
   const isAdmin = profile?.role === 'admin';
 
   let organizations: { id: string; name: string }[] = [];
-  if (memberRows && memberRows.length > 0) {
-    organizations = memberRows
-      .map((m: any) => m.organizations)
-      .filter((o: any) => o && o.status !== 'suspended' && o.status !== 'deleted');
-  }
-
-  // If user has not been assigned to a club yet or is an admin, fetch all active clubs
-  if (organizations.length === 0 || isAdmin) {
+  if (isAdmin) {
     const { data: allOrgs } = await adminClient
       .from('organizations')
       .select('id, name')
@@ -41,6 +42,34 @@ export default async function NewEventPage() {
     if (allOrgs && allOrgs.length > 0) {
       organizations = allOrgs;
     }
+  } else {
+    const orgMap = new Map<string, { id: string; name: string }>();
+    for (const m of (memberRows || []) as any[]) {
+      const o = m.organizations;
+      if (o && m.status !== 'suspended' && o.status !== 'suspended' && o.status !== 'deleted') {
+        orgMap.set(o.id, { id: o.id, name: o.name });
+      }
+    }
+    for (const o of (createdOrgs || []) as any[]) {
+      if (o && o.status !== 'suspended' && o.status !== 'deleted') {
+        orgMap.set(o.id, { id: o.id, name: o.name });
+      }
+    }
+    organizations = Array.from(orgMap.values());
+  }
+
+  if (!isAdmin && organizations.length === 0) {
+    return (
+      <div className="max-w-xl mx-auto py-20 px-4 text-center space-y-4">
+        <h1 className="text-2xl font-serif font-bold text-[#191B20]">No Active Club Assigned</h1>
+        <p className="text-xs text-[#686C75]">
+          Your organizer account does not have an active, non-suspended club linked yet. Contact a university administrator to get assigned or reactivated.
+        </p>
+        <Link href="/club/dashboard" className="text-xs font-semibold text-[#3457D5] hover:underline">
+          Return to Club Studio &rarr;
+        </Link>
+      </div>
+    );
   }
 
   return (

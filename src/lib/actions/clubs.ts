@@ -2,7 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { revalidatePath, revalidateTag } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 import type { Database } from '@/types/database';
 import { serializeClubProfileFallback } from '@/lib/clubProfileHelper';
 import { persistUploadedImage } from '@/lib/storage/uploadImage';
@@ -156,7 +156,8 @@ export async function updateClubProfileAction(formData: FormData): Promise<ClubP
         };
       }
 
-      revalidateTag('clubs', 'max');
+      updateTag('clubs');
+      revalidatePath('/');
       revalidatePath('/clubs');
       revalidatePath(`/clubs/${clubRecord.slug}`);
       revalidatePath('/club/dashboard');
@@ -176,7 +177,8 @@ export async function updateClubProfileAction(formData: FormData): Promise<ClubP
   }
 
   // Revalidate relevant routes
-  revalidateTag('clubs', 'max');
+  updateTag('clubs');
+  revalidatePath('/');
   revalidatePath('/clubs');
   revalidatePath(`/clubs/${clubRecord.slug}`);
   revalidatePath('/club/dashboard');

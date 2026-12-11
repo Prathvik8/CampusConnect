@@ -10,13 +10,14 @@ import {
   getWaitlistQueuePosition,
   parseFullRegistrationResponses,
   getRegistrationWindowState,
+  parseEventOperations,
 } from '@/lib/eventOperationsHelper';
 import {
   sendRegistrationConfirmationEmail,
   sendWaitlistPromotionEmail,
 } from '@/lib/email';
 import { formatDate } from '@/lib/utils';
-import { revalidatePath, revalidateTag } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 
 export interface RegistrationResult {
   success: boolean;
@@ -34,7 +35,8 @@ export interface CancellationResult {
 }
 
 function revalidateAllEventPaths(eventId: string) {
-  revalidateTag('events', 'max');
+  updateTag('events');
+  revalidatePath('/');
   revalidatePath(`/events/${eventId}`);
   revalidatePath('/events');
   revalidatePath(`/dashboard/events/${eventId}`);
@@ -107,7 +109,7 @@ export async function registerForEventAction(formData: FormData): Promise<Regist
   // 1. Fetch event
   const { data: event, error: eventErr } = await adminClient
     .from('events')
-    .select('id, title, slug, status, capacity, starts_at, venue, registration_deadline, organizations(name)')
+    .select('*, organizations(name)')
     .eq('id', eventId)
     .single();
 
@@ -123,6 +125,9 @@ export async function registerForEventAction(formData: FormData): Promise<Regist
   if (regWindow.isClosed) {
     return { success: false, message: regWindow.reason || 'Registration is closed.' };
   }
+
+  const eventOps = parseEventOperations(event);
+  const isPaidEvent = Boolean((event as any).is_paid || eventOps.is_paid) && eventOps.price > 0;
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
   const orgName = (event as any).organizations?.name || 'Campus Club';
@@ -284,7 +289,15 @@ export async function registerForEventAction(formData: FormData): Promise<Regist
     };
   }
 
-  // 4. Seats available -> Confirmed Registration
+  // 4. Block free-registration bypass on paid events when seats are available
+  if (isPaidEvent) {
+    return {
+      success: false,
+      message: 'This is a paid event. Please complete payment via Razorpay checkout to confirm your seat.',
+    };
+  }
+
+  // Seats available -> Confirmed Registration (Free Event)
   let confirmedRegId: string | null = null;
 
   if (existingReg) {
@@ -404,10 +417,10 @@ export async function cancelRegistrationAction(registrationId: string): Promise<
 
   const adminClient = createAdminClient();
 
-  // 1. Fetch registration
+  // 1. Fetch registration with event context
   const { data: reg, error: regErr } = await adminClient
     .from('registrations')
-    .select('id, event_id, user_id, status, ticket_token_hash')
+    .select('id, event_id, user_id, status, ticket_token_hash, events(organization_id, created_by)')
     .eq('id', registrationId)
     .single();
 
@@ -422,13 +435,34 @@ export async function cancelRegistrationAction(registrationId: string): Promise<
     .single();
 
   const isOwner = reg.user_id === user.id;
-  const isAdminOrClub = profile?.role === 'admin' || profile?.role === 'club';
+  const isAdmin = profile?.role === 'admin';
+  let isClubAuthorized = false;
 
-  if (!isOwner && !isAdminOrClub) {
+  if (!isOwner && !isAdmin && profile?.role === 'club') {
+    const regEvent = (reg as any).events;
+    if (regEvent?.organization_id) {
+      const { data: membership } = await adminClient
+        .from('organization_members')
+        .select('role, status')
+        .eq('organization_id', regEvent.organization_id)
+        .eq('user_id', user.id)
+        .maybeSingle();
+      isClubAuthorized =
+        Boolean(membership && membership.status !== 'suspended') ||
+        regEvent.created_by === user.id;
+    }
+  }
+
+  if (!isOwner && !isAdmin && !isClubAuthorized) {
     return { success: false, message: 'Unauthorized to cancel this registration.' };
   }
 
-  const wasConfirmed = getEffectiveRegistrationStatus(reg) === 'registered';
+  const effStatusBeforeCancel = getEffectiveRegistrationStatus(reg);
+  if (effStatusBeforeCancel === 'cancelled') {
+    return { success: false, message: 'This registration has already been cancelled.' };
+  }
+
+  const wasConfirmed = effStatusBeforeCancel === 'registered';
 
   // 2. Set this registration as cancelled
   const cleanCancelledHash = `cc_cancelled_${Date.now()}_${reg.ticket_token_hash.substring(0, 16)}`;

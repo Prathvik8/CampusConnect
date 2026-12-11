@@ -190,7 +190,7 @@ export async function fetchRazorpayPayment(
 ): Promise<RazorpayPaymentDetails | null> {
   const { keyId, keySecret } = getRazorpayCredentials();
 
-  if (!isRazorpayConfigured() || paymentId.startsWith('pay_test_')) {
+  if (!isRazorpayConfigured()) {
     return {
       id: paymentId,
       entity: 'payment',
@@ -261,8 +261,8 @@ export async function createRazorpayRefund({
   const generatedReceipt =
     receipt || `rfnd_rcpt_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
 
-  // In test mode or when running without production credentials, return simulated verified refund
-  if (!isRazorpayConfigured() || paymentId.startsWith('pay_test_')) {
+  // In test mode when running without credentials, return simulated verified refund
+  if (!isRazorpayConfigured()) {
     const amountInPaise = amount ? Math.round(amount * 100) : 10000;
     return {
       id: `rfnd_test_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`,
@@ -317,7 +317,7 @@ export async function fetchRazorpayRefund(
 ): Promise<RazorpayRefundDetails | null> {
   const { keyId, keySecret } = getRazorpayCredentials();
 
-  if (!isRazorpayConfigured() || refundId.startsWith('rfnd_test_')) {
+  if (!isRazorpayConfigured()) {
     return {
       id: refundId,
       entity: 'refund',
@@ -351,5 +351,41 @@ export async function fetchRazorpayRefund(
   } catch (err) {
     console.error('Failed to fetch Razorpay refund:', err);
     return null;
+  }
+}
+
+/**
+ * Cryptographically verifies Razorpay webhook payload HMAC SHA-256 signature.
+ */
+export function verifyRazorpayWebhookSignature({
+  rawBody,
+  signature,
+  secret = process.env.RAZORPAY_WEBHOOK_SECRET || '',
+}: {
+  rawBody: string;
+  signature: string;
+  secret?: string;
+}): boolean {
+  if (!rawBody || !signature || !secret) {
+    return false;
+  }
+
+  try {
+    const expectedSignature = crypto
+      .createHmac('sha256', secret)
+      .update(rawBody)
+      .digest('hex');
+
+    const expectedBuffer = Buffer.from(expectedSignature, 'utf8');
+    const providedBuffer = Buffer.from(signature, 'utf8');
+
+    if (expectedBuffer.length !== providedBuffer.length) {
+      return false;
+    }
+
+    return crypto.timingSafeEqual(expectedBuffer, providedBuffer);
+  } catch (err) {
+    console.error('Error verifying Razorpay webhook signature:', err);
+    return false;
   }
 }

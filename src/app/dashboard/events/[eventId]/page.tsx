@@ -32,6 +32,8 @@ interface ManageEventProps {
   params: Promise<{ eventId: string }>;
 }
 
+export const dynamic = 'force-dynamic';
+
 export default async function ManageEventPage({ params }: ManageEventProps) {
   const [{ eventId }, user] = await Promise.all([params, getFastServerUser()]);
 
@@ -176,6 +178,7 @@ export default async function ManageEventPage({ params }: ManageEventProps) {
           </div>
           <p className="text-xs text-[#686C75]">
             {event.venue} • Starts {formatDate(event.starts_at)}
+            {event.registration_deadline ? ` • Reg. closes ${formatDate(event.registration_deadline)}` : ''}
           </p>
         </div>
 

@@ -32,6 +32,9 @@ export default async function ClubProfileManagementPage({ searchParams }: ClubPr
   if (prof?.role === 'admin') {
     redirect('/admin/dashboard');
   }
+  if (prof?.role === 'participant') {
+    redirect('/participant/dashboard');
+  }
 
   let clubsList: any[] = (memberRows?.map((m) => m.organizations).filter(Boolean) as any[]) || [];
 

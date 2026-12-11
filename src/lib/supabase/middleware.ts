@@ -99,29 +99,27 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  // Check role from metadata first (or short 60s in-memory cache) to avoid repeated DB roundtrips
+  // Check authoritative profile role (cached 60s in-memory) rather than trusting potentially stale metadata
   const roleCache = ((globalThis as any).__ccProxyRoleCache ??= new Map<
     string,
     { role: string; exp: number }
   >()) as Map<string, { role: string; exp: number }>;
 
-  let role = user.user_metadata?.role as string;
-  if (!role) {
-    const cached = roleCache.get(user.id);
-    if (cached && cached.exp > Date.now()) {
-      role = cached.role;
-    } else {
-      try {
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('role')
-          .eq('id', user.id)
-          .maybeSingle();
-        role = profile?.role || 'participant';
-        roleCache.set(user.id, { role, exp: Date.now() + 60_000 });
-      } catch {
-        role = 'participant';
-      }
+  let role = '';
+  const cached = roleCache.get(user.id);
+  if (cached && cached.exp > Date.now()) {
+    role = cached.role;
+  } else {
+    try {
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', user.id)
+        .maybeSingle();
+      role = profile?.role || (user.user_metadata?.role as string) || 'participant';
+      roleCache.set(user.id, { role, exp: Date.now() + 60_000 });
+    } catch {
+      role = (user.user_metadata?.role as string) || 'participant';
     }
   }
 

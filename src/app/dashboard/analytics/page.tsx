@@ -46,9 +46,12 @@ export default async function AnalyticsDashboardPage() {
     getSchemaCapabilities(adminClient),
   ]);
 
-  // Strict RBAC: Administrators must NOT access club financial analytics or participant refund details.
+  // Strict RBAC: Administrators and Participants must NOT access club financial analytics or participant refund details.
   if (profile?.role === 'admin') {
     redirect('/admin/dashboard');
+  }
+  if (profile?.role === 'participant') {
+    redirect('/participant/dashboard');
   }
 
   let orgIds = memberRows?.map((m) => m.organization_id) || [];

@@ -21,36 +21,52 @@ export function Navigation() {
   useEffect(() => {
     let isMounted = true;
 
+    async function syncUserRole(currentUser: SupabaseUser | null) {
+      if (!currentUser) {
+        if (isMounted) {
+          setUser(null);
+          setRole('participant');
+        }
+        return;
+      }
+
+      if (isMounted) setUser(currentUser);
+
+      // Optimistic initial hint while awaiting authoritative DB role
+      const cachedRole =
+        typeof window !== 'undefined'
+          ? (sessionStorage.getItem(`cc_nav_role_${currentUser.id}`) as UserRole | null)
+          : null;
+      const metaRole = currentUser.user_metadata?.role as UserRole | undefined;
+      if (isMounted) {
+        setRole(cachedRole || metaRole || 'participant');
+      }
+
+      // Always verify authoritative role from profiles table (never trust stale metadata alone)
+      try {
+        const { data: prof, error: profErr } = await supabase
+          .from('profiles')
+          .select('role')
+          .eq('id', currentUser.id)
+          .maybeSingle();
+
+        if (!profErr && isMounted) {
+          const resolvedRole = ((prof?.role as UserRole) || 'participant');
+          setRole(resolvedRole);
+          if (typeof window !== 'undefined') {
+            sessionStorage.setItem(`cc_nav_role_${currentUser.id}`, resolvedRole);
+          }
+        }
+      } catch (err) {
+        console.error('Error fetching profile role', err);
+      }
+    }
+
     async function loadUser() {
       try {
         const { data: { session } } = await supabase.auth.getSession();
-        const currentUser = session?.user || null;
         if (!isMounted) return;
-        setUser(currentUser);
-        if (currentUser) {
-          const metaRole = currentUser.user_metadata?.role as UserRole | undefined;
-          const cachedRole = typeof window !== 'undefined'
-            ? (sessionStorage.getItem(`cc_nav_role_${currentUser.id}`) as UserRole | null)
-            : null;
-
-          if (metaRole) {
-            setRole(metaRole);
-          } else if (cachedRole) {
-            setRole(cachedRole);
-          } else {
-            const { data: prof } = await supabase
-              .from('profiles')
-              .select('role')
-              .eq('id', currentUser.id)
-              .maybeSingle();
-            if (prof?.role && isMounted) {
-              setRole(prof.role as UserRole);
-              if (typeof window !== 'undefined') {
-                sessionStorage.setItem(`cc_nav_role_${currentUser.id}`, prof.role);
-              }
-            }
-          }
-        }
+        await syncUserRole(session?.user || null);
       } catch (err) {
         console.error('Error fetching user', err);
       } finally {
@@ -60,10 +76,7 @@ export function Navigation() {
     loadUser();
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user || null);
-      if (session?.user?.user_metadata?.role) {
-        setRole(session.user.user_metadata.role as UserRole);
-      }
+      void syncUserRole(session?.user || null);
     });
 
     return () => {
@@ -73,6 +86,11 @@ export function Navigation() {
   }, [supabase]);
 
   const handleSignOut = async () => {
+    if (typeof window !== 'undefined' && user?.id) {
+      sessionStorage.removeItem(`cc_nav_role_${user.id}`);
+    }
+    setUser(null);
+    setRole('participant');
     await supabase.auth.signOut();
     router.push('/');
     router.refresh();

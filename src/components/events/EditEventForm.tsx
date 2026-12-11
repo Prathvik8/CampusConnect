@@ -45,7 +45,9 @@ export function EditEventForm({
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [isPaid, setIsPaid] = useState(Boolean(initialIsPaid));
-  const [price, setPrice] = useState(initialPrice || 199);
+  const [price, setPrice] = useState(
+    hasPaidRegistrations ? (initialPrice ?? 0) : (initialPrice || 199)
+  );
 
   const activePolicy = initialRefundPolicy || DEFAULT_REFUND_POLICY;
   const [refundPolicyType, setRefundPolicyType] = useState<any>(activePolicy.type || 'full');
@@ -75,8 +77,8 @@ export function EditEventForm({
       const res = await updateEventDetailsAction(event.id, formData);
       if (res.success) {
         setSuccess(true);
-        router.push(`/dashboard/events/${event.id}`);
         router.refresh();
+        router.push(`/dashboard/events/${event.id}`);
       } else {
         setError(res.message || 'Failed to update event. Please check the form.');
         setLoading(false);

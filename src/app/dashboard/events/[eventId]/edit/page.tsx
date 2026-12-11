@@ -11,6 +11,8 @@ interface EditEventPageProps {
   params: Promise<{ eventId: string }>;
 }
 
+export const dynamic = 'force-dynamic';
+
 export default async function EditEventPage({ params }: EditEventPageProps) {
   const [{ eventId }, user] = await Promise.all([params, getFastServerUser()]);
 
@@ -20,14 +22,51 @@ export default async function EditEventPage({ params }: EditEventPageProps) {
 
   const adminClient = createAdminClient();
 
-  // 1. Fetch event and existing registrations in parallel
-  const [{ data: event, error }, { data: eventRegs }] = await Promise.all([
-    adminClient.from('events').select('*, organizations(id, name)').eq('id', eventId).single(),
+  // 1. Fetch event, existing registrations, and caller profile in parallel
+  const [{ data: event, error }, { data: eventRegs }, { data: profile }] = await Promise.all([
+    adminClient.from('events').select('*, organizations(id, name, status)').eq('id', eventId).single(),
     adminClient.from('registrations').select('*').eq('event_id', eventId),
+    adminClient.from('profiles').select('role').eq('id', user.id).maybeSingle(),
   ]);
 
   if (error || !event) {
     notFound();
+  }
+
+  const isAdmin = profile?.role === 'admin';
+  if (!isAdmin) {
+    if (profile?.role === 'participant') {
+      redirect('/participant/dashboard');
+    }
+    const { data: membership } = await adminClient
+      .from('organization_members')
+      .select('role, status')
+      .eq('organization_id', event.organization_id)
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    const orgStatus = (event as any).organizations?.status;
+    const isAuthorized =
+      orgStatus !== 'suspended' &&
+      orgStatus !== 'deleted' &&
+      ((membership && membership.status !== 'suspended') || event.created_by === user.id);
+
+    if (!isAuthorized) {
+      return (
+        <div className="max-w-md mx-auto my-20 p-6 bg-white border border-[#E5E4DF] rounded-[6px] text-center space-y-4 shadow-xs">
+          <h2 className="text-lg font-bold text-[#B43C3C]">Unauthorized Event Edit</h2>
+          <p className="text-xs text-[#686C75] leading-relaxed">
+            You do not have active organizer permissions to edit events for {(event as any).organizations?.name || 'this club'}.
+          </p>
+          <Link
+            href="/club/dashboard"
+            className="inline-block text-xs font-semibold uppercase tracking-wider text-[#3457D5] hover:underline"
+          >
+            Return to Club Studio &rarr;
+          </Link>
+        </div>
+      );
+    }
   }
 
   const { custom_questions, waitlist_enabled, clean_description, is_paid, price, refund_policy } = parseEventOperations(event);
@@ -59,6 +98,7 @@ export default async function EditEventPage({ params }: EditEventPageProps) {
       </div>
 
       <EditEventForm
+        key={`${event.id}-${event.updated_at || ''}-${startsAtDefault}-${endsAtDefault}-${deadlineDefault}`}
         event={event}
         startsAtDefault={startsAtDefault}
         endsAtDefault={endsAtDefault}

@@ -45,7 +45,7 @@ export async function GET(
     !isAdmin
       ? adminClient
           .from('organization_members')
-          .select('role')
+          .select('role, status')
           .eq('organization_id', ev.organization_id)
           .eq('user_id', user.id)
           .maybeSingle()
@@ -54,7 +54,8 @@ export async function GET(
     getAuthEmailMap(adminClient, 250),
   ]);
 
-  if (!isAdmin && !memberRes.data && ev.created_by !== user.id) {
+  const isMember = Boolean(memberRes.data && memberRes.data.status !== 'suspended');
+  if (!isAdmin && !isMember && ev.created_by !== user.id) {
     return new NextResponse('Forbidden: You are not authorized to export roster for this club.', { status: 403 });
   }
 
@@ -98,8 +99,14 @@ export async function GET(
     ]);
   });
 
+  const sanitizeCsvCell = (value: unknown) => {
+    const raw = String(value ?? '');
+    const neutralized = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+    return `"${neutralized.replace(/"/g, '""')}"`;
+  };
+
   const csvContent = rows
-    .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+    .map((row) => row.map((cell) => sanitizeCsvCell(cell)).join(','))
     .join('\n');
 
   return new NextResponse(csvContent, {

@@ -291,6 +291,7 @@ export async function getVerifiedCertificate(registrationId: string): Promise<{
   message?: string;
   data?: CertificateData;
   pdfBuffer?: Uint8Array;
+  registration?: any;
 }> {
   const eligibility = await checkEligibilityForCertificate(registrationId);
 
@@ -343,6 +344,7 @@ export async function getVerifiedCertificate(registrationId: string): Promise<{
     success: true,
     data: certData,
     pdfBuffer,
+    registration,
   };
 }
 

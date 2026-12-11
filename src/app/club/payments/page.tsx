@@ -35,6 +35,9 @@ export default async function ClubPaymentsVerificationPage() {
   if (prof?.role === 'admin') {
     redirect('/admin/dashboard');
   }
+  if (prof?.role === 'participant') {
+    redirect('/participant/dashboard');
+  }
 
   let orgIds = memberRows?.map((m) => m.organization_id) || [];
   let primaryClub = (memberRows?.[0]?.organizations as any) || null;

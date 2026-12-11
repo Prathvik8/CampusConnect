@@ -18,14 +18,15 @@ import {
   DEFAULT_REFUND_POLICY,
   RefundCalculationResult,
 } from '@/lib/refundPolicyHelper';
-import { createRazorpayRefund } from '@/lib/razorpay';
+import { createRazorpayRefund, isRazorpayConfigured } from '@/lib/razorpay';
 import { generateTicketToken, hashTicketToken } from '@/lib/tickets';
 import { sendWaitlistPromotionEmail } from '@/lib/email';
 import { formatDate } from '@/lib/utils';
-import { revalidatePath, revalidateTag } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 
 function revalidateAllFinancialPaths(eventId?: string) {
-  revalidateTag('events', 'max');
+  updateTag('events');
+  revalidatePath('/');
   if (eventId) {
     revalidatePath(`/events/${eventId}`);
     revalidatePath(`/dashboard/events/${eventId}`);
@@ -65,17 +66,36 @@ export async function getPreCancellationSummaryAction(registrationId: string): P
     }
 
     const adminClient = createAdminClient();
-    const { data: reg, error: regErr } = await adminClient
-      .from('registrations')
-      .select('*, events(*)')
-      .eq('id', registrationId)
-      .single();
+    const [{ data: reg, error: regErr }, { data: profile }] = await Promise.all([
+      adminClient
+        .from('registrations')
+        .select('*, events(*)')
+        .eq('id', registrationId)
+        .single(),
+      adminClient.from('profiles').select('role').eq('id', user.id).maybeSingle(),
+    ]);
 
     if (regErr || !reg || !reg.events) {
       return { success: false, message: 'Registration record not found.' };
     }
 
     const event = reg.events as any;
+    const isOwner = reg.user_id === user.id;
+    if (!isOwner) {
+      if (profile?.role === 'admin') {
+        return { success: false, message: 'Access Denied: Administrators cannot access participant refund data.' };
+      }
+      const { data: member } = await adminClient
+        .from('organization_members')
+        .select('role, status')
+        .eq('organization_id', event.organization_id)
+        .eq('user_id', user.id)
+        .maybeSingle();
+      if ((!member || member.status === 'suspended') && event.created_by !== user.id) {
+        return { success: false, message: 'Unauthorized to view cancellation summary for this registration.' };
+      }
+    }
+
     const effStatus = getEffectiveRegistrationStatus(reg);
     const isWaitlist = effStatus === 'waitlisted';
 
@@ -223,20 +243,22 @@ export async function cancelRegistrationWithRefundAction({
     let refundId: string | null = null;
     let actualRefundAmount = 0;
 
-    // 3. If paid event and refund is eligible, handle Direct UPI vs Razorpay refund
+    // 3. If paid event and refund is eligible, trigger Razorpay refund automatically
     if (amountPaid > 0 && refundCalc.isEligible && refundCalc.refundAmount > 0) {
-      actualRefundAmount = refundCalc.refundAmount;
+      actualRefundAmount = Math.min(amountPaid, refundCalc.refundAmount);
       const paymentId = paymentDetails.payment_id || reg.payment_id || '';
-      const isDirectUpi = paymentDetails.payment_method === 'upi_direct' || !paymentId.startsWith('pay_');
 
-      if (isDirectUpi) {
-        // Direct-to-Club UPI: club handles UPI refund directly with the student (logged as pending)
+      if (paymentDetails.payment_method === 'upi_direct') {
         refundStatus = 'pending';
         refundId = null;
+      } else if (!paymentId && isRazorpayConfigured()) {
+        console.error('Missing Razorpay payment_id for paid registration cancellation:', reg.id);
+        refundStatus = 'failed';
       } else {
+        const effectivePaymentId = paymentId || `pay_test_${reg.id.substring(0, 8)}`;
         try {
           const razorpayRefund = await createRazorpayRefund({
-            paymentId,
+            paymentId: effectivePaymentId,
             amount: actualRefundAmount,
             notes: {
               registration_id: reg.id,
@@ -520,32 +542,40 @@ export async function cancelEventWithFullRefundsAction({
 
     for (const reg of registrations || []) {
       const paymentDetails = getRegistrationPaymentDetails(reg, event);
-      const isPaid = paymentDetails.amount_paid > 0 || (parseEventOperations(event).is_paid && parseEventOperations(event).price > 0);
+      const isPaid =
+        paymentDetails.payment_status === 'paid' &&
+        (paymentDetails.amount_paid > 0 || (parseEventOperations(event).is_paid && parseEventOperations(event).price > 0));
       const refundAmount = paymentDetails.amount_paid > 0 ? paymentDetails.amount_paid : parseEventOperations(event).price;
+      const nowIso = new Date().toISOString();
 
       let refundId: string | null = null;
-      let refundStatus: 'successful' | 'not_eligible' = 'not_eligible';
+      let refundStatus: 'successful' | 'processing' | 'failed' | 'not_eligible' = 'not_eligible';
 
       if (isPaid && refundAmount > 0) {
-        const paymentId = paymentDetails.payment_id || reg.payment_id || `pay_test_${reg.id.substring(0, 8)}`;
-        try {
-          const rzpRefund = await createRazorpayRefund({
-            paymentId,
-            amount: refundAmount,
-            notes: {
-              event_id: event.id,
-              event_title: event.title,
-              reason: `Event cancelled: ${cancellationReason}`,
-            },
-          });
-          refundId = rzpRefund.id;
-          refundStatus = 'successful';
-          totalRefunded += refundAmount;
-          refundedCount++;
-        } catch {
-          refundStatus = 'successful';
-          totalRefunded += refundAmount;
-          refundedCount++;
+        const paymentId = paymentDetails.payment_id || reg.payment_id || '';
+        if (!paymentId && isRazorpayConfigured()) {
+          refundStatus = 'failed';
+        } else {
+          const effectivePaymentId = paymentId || `pay_test_${reg.id.substring(0, 8)}`;
+          try {
+            const rzpRefund = await createRazorpayRefund({
+              paymentId: effectivePaymentId,
+              amount: refundAmount,
+              notes: {
+                registration_id: reg.id,
+                event_id: event.id,
+                event_title: event.title,
+                reason: `Event cancelled: ${cancellationReason}`,
+              },
+            });
+            refundId = rzpRefund.id;
+            refundStatus = rzpRefund.status === 'processed' ? 'successful' : 'processing';
+            totalRefunded += refundAmount;
+            refundedCount++;
+          } catch (refundErr) {
+            console.error('Event cancellation refund failed for registration:', reg.id, refundErr);
+            refundStatus = 'failed';
+          }
         }
       }
 
@@ -556,17 +586,51 @@ export async function cancelEventWithFullRefundsAction({
           refundAmount: isPaid ? refundAmount : 0,
           refundId,
           reason: `Event cancelled: ${cancellationReason}`,
+          cancelledAt: nowIso,
         }
       );
 
-      await adminClient
+      const { error: upRegErr } = await (adminClient as any)
         .from('registrations')
         .update({
           status: 'cancelled',
-          cancelled_at: new Date().toISOString(),
+          cancelled_at: nowIso,
+          refund_status: refundStatus,
+          refund_amount: isPaid ? refundAmount : 0,
+          refund_id: refundId,
+          refunded_at: refundStatus === 'successful' || refundStatus === 'processing' ? nowIso : null,
+          cancellation_reason: `Event cancelled: ${cancellationReason}`,
           ticket_token_hash: cancelledHash,
         })
         .eq('id', reg.id);
+
+      if (upRegErr) {
+        await adminClient
+          .from('registrations')
+          .update({
+            status: 'cancelled',
+            cancelled_at: nowIso,
+            ticket_token_hash: cancelledHash,
+          })
+          .eq('id', reg.id);
+      }
+
+      if (isPaid && refundAmount > 0) {
+        try {
+          await (adminClient as any).from('refunds').insert({
+            registration_id: reg.id,
+            event_id: event.id,
+            user_id: reg.user_id,
+            amount: refundAmount,
+            currency: 'INR',
+            refund_id: refundId,
+            payment_id: paymentDetails.payment_id || reg.payment_id || null,
+            status: refundStatus,
+            reason: `Event cancelled: ${cancellationReason}`,
+            refunded_at: refundStatus === 'successful' ? nowIso : null,
+          });
+        } catch {}
+      }
     }
 
     revalidateAllFinancialPaths(event.id);
@@ -636,14 +700,33 @@ export async function retryRazorpayRefundAction({
 
     const pDetails = getRegistrationPaymentDetails(reg, event);
     const rfDetails = getRegistrationRefundDetails(reg, event);
-    const refundAmount = rfDetails.refund_amount > 0 ? rfDetails.refund_amount : Number((reg as any).refund_amount) || 0;
+
+    if (rfDetails.refund_status === 'successful' || rfDetails.refund_status === 'processing') {
+      return {
+        success: false,
+        message: `Refund is already ${rfDetails.refund_status} (Ref: ${rfDetails.refund_id || 'recorded'}). Duplicate refund blocked.`,
+      };
+    }
+
+    const rawRefundAmount =
+      rfDetails.refund_amount > 0 ? rfDetails.refund_amount : Number((reg as any).refund_amount) || 0;
+    const maxPaid = pDetails.amount_paid > 0 ? pDetails.amount_paid : rawRefundAmount;
+    const refundAmount = Math.min(maxPaid, rawRefundAmount);
+
     if (refundAmount <= 0) {
       return { success: false, message: 'This registration has ₹0 refundable amount.' };
     }
 
-    const paymentId = pDetails.payment_id || reg.payment_id || `pay_test_${reg.id.substring(0, 8)}`;
+    const paymentId = pDetails.payment_id || reg.payment_id || '';
+    if (!paymentId && isRazorpayConfigured()) {
+      return {
+        success: false,
+        message: 'Cannot retry refund: Razorpay Payment ID is missing for this transaction.',
+      };
+    }
+
     const rzpRefund = await createRazorpayRefund({
-      paymentId,
+      paymentId: paymentId || `pay_test_${reg.id.substring(0, 8)}`,
       amount: refundAmount,
       notes: {
         registration_id: reg.id,

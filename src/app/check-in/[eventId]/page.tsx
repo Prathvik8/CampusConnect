@@ -36,14 +36,16 @@ export default async function CheckinGatePage({ params }: CheckinPageProps) {
   const { data: membership } = !isAdmin
     ? await adminClient
         .from('organization_members')
-        .select('role')
+        .select('role, status')
         .eq('organization_id', event.organization_id)
         .eq('user_id', user.id)
         .maybeSingle()
     : { data: null };
 
-  // If not admin, not a member, and not event creator
-  if (!isAdmin && !membership && event.created_by !== user.id) {
+  const isMemberActive = Boolean(membership && membership.status !== 'suspended');
+
+  // If not admin, not an active member, and not event creator
+  if (!isAdmin && !isMemberActive && event.created_by !== user.id) {
     return (
       <div className="max-w-md mx-auto my-20 p-6 bg-white border border-[#E5E4DF] rounded-[6px] text-center space-y-4 shadow-xs">
         <h2 className="text-lg font-bold text-[#B43C3C]">Unauthorized Check-In Access</h2>

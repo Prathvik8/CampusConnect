@@ -53,7 +53,7 @@ export default async function PublicClubsListingPage({ searchParams }: ClubsList
       { data: prof },
       { data: memberRows },
     ] = await Promise.all([
-      isAdmin ? Promise.resolve({ data: { role: 'admin' } }) : adminClient.from('profiles').select('role').eq('id', user.id).maybeSingle(),
+      adminClient.from('profiles').select('role').eq('id', user.id).maybeSingle(),
       adminClient.from('organization_members').select('organization_id').eq('user_id', user.id),
     ]);
 

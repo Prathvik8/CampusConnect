@@ -8,10 +8,74 @@ import { slugify, normalizeISTDateTimeInput } from '@/lib/utils';
 import { persistUploadedImage } from '@/lib/storage/uploadImage';
 import { serializeEventDescription, parseEventOperations, getRegistrationPaymentDetails } from '@/lib/eventOperationsHelper';
 import type { CustomQuestion } from '@/types/database';
-import { revalidatePath, revalidateTag } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 
 const POSTER_BUCKET = 'event-posters';
+
+async function authorizeClubEventMutation(
+  adminClient: ReturnType<typeof createAdminClient>,
+  userId: string,
+  organizationId: string,
+  eventCreatedBy?: string | null
+): Promise<{ authorized: boolean; message?: string }> {
+  const [{ data: profile }, { data: membership }, { data: org }] = await Promise.all([
+    adminClient.from('profiles').select('role').eq('id', userId).maybeSingle(),
+    adminClient
+      .from('organization_members')
+      .select('role, status')
+      .eq('organization_id', organizationId)
+      .eq('user_id', userId)
+      .maybeSingle(),
+    adminClient
+      .from('organizations')
+      .select('id, status, created_by')
+      .eq('id', organizationId)
+      .maybeSingle(),
+  ]);
+
+  if (!org || org.status === 'deleted') {
+    return { authorized: false, message: 'Club organization not found.' };
+  }
+
+  if (profile?.role === 'admin') {
+    return { authorized: true };
+  }
+
+  if (profile?.role === 'participant') {
+    return {
+      authorized: false,
+      message: 'Forbidden: Only authorized club organizers or admins can manage events.',
+    };
+  }
+
+  if (org.status === 'suspended') {
+    return {
+      authorized: false,
+      message: 'Forbidden: This club is currently suspended.',
+    };
+  }
+
+  const memberStatus = (membership as any)?.status;
+  if (memberStatus === 'suspended') {
+    return {
+      authorized: false,
+      message: 'Forbidden: Your organizer access for this club is suspended.',
+    };
+  }
+
+  const isMember = Boolean(membership && memberStatus !== 'suspended');
+  const isCreator = org.created_by === userId || (eventCreatedBy && eventCreatedBy === userId);
+
+  if (!isMember && !isCreator) {
+    return {
+      authorized: false,
+      message: 'Forbidden: You do not have organizer permissions for this club.',
+    };
+  }
+
+  return { authorized: true };
+}
 
 export interface EventActionResult {
   success: boolean;
@@ -110,24 +174,18 @@ export async function createEventAction(formData: FormData): Promise<EventAction
     const orgId = parsed.data.organization_id;
     const adminClient = createAdminClient();
 
-    const [{ data: membership }, caps, finalPosterPath] = await Promise.all([
-      adminClient
-        .from('organization_members')
-        .select('role')
-        .eq('organization_id', orgId)
-        .eq('user_id', user.id)
-        .maybeSingle(),
+    const authCheck = await authorizeClubEventMutation(adminClient, user.id, orgId);
+    if (!authCheck.authorized) {
+      return {
+        success: false,
+        message: authCheck.message || 'Unauthorized: Cannot create event for this club.',
+      };
+    }
+
+    const [caps, finalPosterPath] = await Promise.all([
       getSchemaCapabilities(adminClient),
       persistUploadedImage(adminClient, parsed.data.poster_path, POSTER_BUCKET, uniqueSlug),
     ]);
-
-    if (!membership) {
-      await adminClient.from('organization_members').insert({
-        organization_id: orgId,
-        user_id: user.id,
-        role: 'owner',
-      });
-    }
 
     const eventDataWithPoster = {
       ...parsed.data,
@@ -180,11 +238,14 @@ export async function createEventAction(formData: FormData): Promise<EventAction
       createdEvent = fbData;
     }
 
-    revalidateTag('events', 'max');
+    updateTag('events');
+    updateTag('clubs');
+    revalidatePath('/');
     revalidatePath('/dashboard');
     revalidatePath('/club/dashboard');
     revalidatePath('/admin/dashboard');
     revalidatePath('/events');
+    revalidatePath('/clubs');
     if (createdEvent?.id) {
       revalidatePath(`/dashboard/events/${createdEvent.id}`);
     }
@@ -250,12 +311,29 @@ export async function updateEventDetailsAction(eventId: string, formData: FormDa
 
     const adminClient = createAdminClient();
 
-    // Verify existing event & prevent changing fee if registrations have already been paid
+    // Verify existing event, organizer permissions & prevent changing fee if registrations have already been paid
     const { data: currentEvent } = await adminClient
       .from('events')
       .select('*')
       .eq('id', eventId)
       .single();
+
+    if (!currentEvent) {
+      return { success: false, message: 'Event not found.' };
+    }
+
+    const editAuth = await authorizeClubEventMutation(
+      adminClient,
+      user.id,
+      currentEvent.organization_id,
+      currentEvent.created_by
+    );
+    if (!editAuth.authorized) {
+      return {
+        success: false,
+        message: editAuth.message || 'Forbidden: You are not authorized to edit this event.',
+      };
+    }
 
     if (currentEvent) {
       const currentOps = parseEventOperations(currentEvent);
@@ -263,7 +341,7 @@ export async function updateEventDetailsAction(eventId: string, formData: FormDa
       // Check if any registrations for this event are already paid
       const { data: eventRegs } = await adminClient
         .from('registrations')
-        .select('id, status, ticket_token_hash')
+        .select('*')
         .eq('event_id', eventId);
 
       const hasPaidRegistrations = (eventRegs || []).some((r) => {
@@ -373,19 +451,35 @@ export async function updateEventDetailsAction(eventId: string, formData: FormDa
         .eq('id', eventId);
 
       if (fbErr) {
-        console.error('Error updating event fallback:', fbErr);
-        return { success: false, message: fbErr.message };
+        const {
+          is_paid: _ip,
+          price: _pr,
+          ...coreFallbackData
+        } = fallbackData;
+        const { error: coreErr } = await adminClient
+          .from('events')
+          .update(coreFallbackData)
+          .eq('id', eventId);
+
+        if (coreErr) {
+          console.error('Error updating event fallback:', coreErr);
+          return { success: false, message: coreErr.message };
+        }
       }
     }
 
-    revalidateTag('events', 'max');
+    updateTag('events');
+    updateTag('clubs');
+    revalidatePath('/');
     revalidatePath(`/dashboard/events/${eventId}`);
+    revalidatePath(`/dashboard/events/${eventId}/edit`);
     if (currentEvent?.slug) {
       revalidatePath(`/events/${currentEvent.slug}`);
     }
     revalidatePath('/club/dashboard');
     revalidatePath('/dashboard');
     revalidatePath('/events');
+    revalidatePath('/clubs');
 
     return { success: true, eventId };
   } catch (err: any) {
@@ -407,6 +501,29 @@ export async function updateEventStatusAction(eventId: string, newStatus: 'publi
 
   const adminClient = createAdminClient();
 
+  const { data: targetEvent } = await adminClient
+    .from('events')
+    .select('id, organization_id, created_by, slug')
+    .eq('id', eventId)
+    .maybeSingle();
+
+  if (!targetEvent) {
+    return { success: false, message: 'Event not found.' };
+  }
+
+  const statusAuth = await authorizeClubEventMutation(
+    adminClient,
+    user.id,
+    targetEvent.organization_id,
+    targetEvent.created_by
+  );
+  if (!statusAuth.authorized) {
+    return {
+      success: false,
+      message: statusAuth.message || 'Forbidden: You cannot modify status for this event.',
+    };
+  }
+
   const { error } = await adminClient
     .from('events')
     .update({ status: newStatus })
@@ -416,11 +533,18 @@ export async function updateEventStatusAction(eventId: string, newStatus: 'publi
     return { success: false, message: error.message };
   }
 
-  revalidateTag('events', 'max');
+  updateTag('events');
+  updateTag('clubs');
+  revalidatePath('/');
   revalidatePath(`/dashboard/events/${eventId}`);
+  revalidatePath(`/dashboard/events/${eventId}/edit`);
+  if (targetEvent.slug) {
+    revalidatePath(`/events/${targetEvent.slug}`);
+  }
   revalidatePath('/dashboard');
   revalidatePath('/club/dashboard');
   revalidatePath('/events');
+  revalidatePath('/clubs');
 
   return { success: true };
 }
