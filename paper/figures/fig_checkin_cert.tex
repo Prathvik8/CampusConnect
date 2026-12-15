@@ -1,0 +1,42 @@
+% Figure 6: QR Ticket Generation, Gate Check-In & Certificate Verification Workflow (Two-Column Wide)
+\begin{figure*}[!t]
+\centering
+\resizebox{0.90\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.35cm and 0.6cm,
+  stepbox/.style={rectangle, draw=black!75, rounded corners=3pt, fill=white, align=center, font=\scriptsize, text width=4.05cm, minimum height=0.85cm, inner sep=4pt, line width=0.55pt},
+  dec/.style={diamond, aspect=2.1, draw=black!75, fill=orange!6, align=center, font=\scriptsize, inner sep=1pt, line width=0.55pt},
+  deny/.style={rectangle, draw=red!70!black, rounded corners=3pt, fill=red!5, align=center, font=\scriptsize, text width=2.9cm, inner sep=3.5pt, line width=0.55pt},
+  ok/.style={rectangle, draw=teal!70!black, rounded corners=3pt, fill=teal!7, align=center, font=\scriptsize, text width=3.45cm, inner sep=4pt, line width=0.6pt},
+  arr/.style={->, >=Latex, line width=0.65pt, draw=black!80}
+]
+
+% Row 1: Generation & Scanning
+\node[stepbox, fill=blue!5] (gen) {\textbf{1. Pass Issuance}\\CSPRNG 24B token \texttt{cc\_tk\_...}\\Store SHA-256 hash only};
+\node[stepbox, right=of gen] (qr) {\textbf{2. Dynamic QR Render}\\Only if paid/free \& upcoming\\Embed \texttt{\{regId, hash[0:16]\}}};
+\node[stepbox, right=of qr] (scan) {\textbf{3. Gate Scan / Manual}\\Browser camera + \texttt{jsQR}\\or manual ID/token lookup};
+\node[stepbox, right=of scan] (auth) {\textbf{4. Scanner RBAC}\\Verify \texttt{admin} or active\\\texttt{organization\_members}};
+
+% Row 2: Validation & Certificate
+\node[dec, below=0.85cm of auth] (guards) {Same Event, Active,\\Not Waitlisted, Paid?};
+\node[deny, right=0.7cm of guards] (rej1) {Reject: \texttt{wrong\_event},\\\texttt{ticket\_cancelled},\\\texttt{waitlisted}, \texttt{payment\_pending}};
+\node[stepbox, left=0.8cm of guards, fill=orange!5] (rpc) {\textbf{5. Atomic Gate RPC}\\\texttt{validate\_and\_checkin\_ticket}\\Unique \texttt{registration\_id}};
+\node[deny, below=0.6cm of rpc] (rej2) {Reject \texttt{already\_checked\_in}\\(PostgreSQL SQLSTATE \texttt{23505})};
+\node[ok, left=0.8cm of rpc] (cert) {\textbf{6. Verified Certificate}\\\texttt{jsPDF} + Embedded QR\\(\texttt{/api/certificates/[id]})};
+\node[ok, left=0.8cm of cert] (verify) {\textbf{7. Public Verification}\\\texttt{/verify/[code]} resolves live\\Vercel URL via \texttt{resolveSiteUrl}};
+
+\draw[arr] (gen) -- (qr);
+\draw[arr] (qr) -- (scan);
+\draw[arr] (scan) -- (auth);
+\draw[arr] (auth) -- (guards);
+\draw[arr] (guards) -- node[above, font=\scriptsize] {No} (rej1);
+\draw[arr] (guards) -- node[above, font=\scriptsize] {Yes} (rpc);
+\draw[arr] (rpc) -- node[right, font=\scriptsize] {Duplicate} (rej2);
+\draw[arr] (rpc) -- node[above, font=\scriptsize] {Checked In} (cert);
+\draw[arr] (cert) -- (verify);
+
+\end{tikzpicture}%
+}
+\caption{Cryptographic QR pass lifecycle from CSPRNG token hashing and multi-guard gate check-in to check-in-gated PDF certificate generation and verification.}
+\label{fig:checkin_cert}
+\end{figure*}

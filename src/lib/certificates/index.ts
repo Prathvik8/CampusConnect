@@ -1,6 +1,7 @@
 import { jsPDF } from 'jspdf';
 import QRCode from 'qrcode';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { resolveSiteUrl } from '@/lib/serverUrl';
 import { formatDate } from '@/lib/utils';
 
 export interface CertificateData {
@@ -248,9 +249,9 @@ export async function generateCertificatePdf(data: CertificateData): Promise<Uin
   doc.text(data.certificateCode, width / 2, 151, { align: 'center' });
 
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(7.5);
+  doc.setFontSize(6.8);
   doc.setTextColor(52, 87, 213);
-  doc.text(data.verificationUrl, width / 2, 157, { align: 'center' });
+  doc.text(data.verificationUrl, width / 2, 157, { align: 'center', maxWidth: 118 });
 
   // 11. Signatures
   // Left signature (Faculty Advisor)
@@ -286,7 +287,10 @@ export async function generateCertificatePdf(data: CertificateData): Promise<Uin
 /**
  * High-level service: Validates checkin, prepares certificate metadata, and generates PDF.
  */
-export async function getVerifiedCertificate(registrationId: string): Promise<{
+export async function getVerifiedCertificate(
+  registrationId: string,
+  originOverride?: string | null
+): Promise<{
   success: boolean;
   message?: string;
   data?: CertificateData;
@@ -305,7 +309,7 @@ export async function getVerifiedCertificate(registrationId: string): Promise<{
   const { registration, checkin } = eligibility;
   const event = registration.events;
   const profile = registration.profiles;
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+  const baseUrl = await resolveSiteUrl(originOverride);
 
   const certificateCode = generateCertificateCode(registration.id, event.slug);
   const verificationUrl = `${baseUrl}/verify/${certificateCode}`;
@@ -351,12 +355,16 @@ export async function getVerifiedCertificate(registrationId: string): Promise<{
 /**
  * Public Verification function: Looks up certificate by unique code.
  */
-export async function verifyCertificateByCode(certificateCode: string): Promise<{
+export async function verifyCertificateByCode(
+  certificateCode: string,
+  originOverride?: string | null
+): Promise<{
   verified: boolean;
   certificate?: CertificateData;
   error?: string;
 }> {
   const adminClient = createAdminClient();
+  const baseUrl = await resolveSiteUrl(originOverride);
 
   // 1. Try querying certificates table
   const { data: certRow } = await adminClient
@@ -366,9 +374,13 @@ export async function verifyCertificateByCode(certificateCode: string): Promise<
     .maybeSingle();
 
   if (certRow && certRow.metadata) {
+    const metadata = certRow.metadata as unknown as CertificateData;
     return {
       verified: true,
-      certificate: certRow.metadata as any,
+      certificate: {
+        ...metadata,
+        verificationUrl: `${baseUrl}/verify/${certificateCode}`,
+      },
     };
   }
 
@@ -407,7 +419,6 @@ export async function verifyCertificateByCode(certificateCode: string): Promise<
     if (match && match.event_checkins) {
       const checkin = Array.isArray(match.event_checkins) ? match.event_checkins[0] : match.event_checkins;
       if (checkin && checkin.checked_in_at) {
-        const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
         return {
           verified: true,
           certificate: {

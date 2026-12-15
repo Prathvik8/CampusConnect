@@ -17,6 +17,7 @@ import {
   sendWaitlistPromotionEmail,
 } from '@/lib/email';
 import { formatDate } from '@/lib/utils';
+import { resolveSiteUrl } from '@/lib/serverUrl';
 import { revalidatePath, updateTag } from 'next/cache';
 
 export interface RegistrationResult {
@@ -129,7 +130,7 @@ export async function registerForEventAction(formData: FormData): Promise<Regist
   const eventOps = parseEventOperations(event);
   const isPaidEvent = Boolean((event as any).is_paid || eventOps.is_paid) && eventOps.price > 0;
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+  const siteUrl = await resolveSiteUrl();
   const orgName = (event as any).organizations?.name || 'Campus Club';
   const studentEmail = profile?.email || user.email || '';
   const studentName = profile?.full_name || 'Participant';
@@ -541,7 +542,7 @@ export async function cancelRegistrationAction(registrationId: string): Promise<
         }
 
         if (candEmail) {
-          const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+          const siteUrl = await resolveSiteUrl();
           await sendWaitlistPromotionEmail({
             to: candEmail,
             studentName: candProfile?.full_name || 'Participant',

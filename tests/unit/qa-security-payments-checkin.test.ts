@@ -202,6 +202,7 @@ import {
 import { GET as exportEventCsvGet } from '@/app/api/events/[eventId]/export/route';
 import { GET as downloadCertificateGet } from '@/app/api/certificates/[registrationId]/route';
 import { hashTicketToken } from '@/lib/tickets';
+import { resolveSiteUrl, extractOriginFromRequest } from '@/lib/serverUrl';
 
 const ORG_A = '11111111-1111-4111-8111-111111111111';
 const ORG_B = '22222222-2222-4222-8222-222222222222';
@@ -611,6 +612,40 @@ describe('QA Security, Payments, Webhooks, Refunds & Check-in Audit Suite', () =
       expect(csvRes.status).toBe(200);
       const csvText = await csvRes.text();
       expect(csvText).toContain(`"'=CMD|calc"`);
+    });
+
+    it('prefers deployed Vercel origin over stale localhost NEXT_PUBLIC_SITE_URL', async () => {
+      const prevSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+      const prevVercelProd = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+      const prevVercel = process.env.VERCEL;
+      try {
+        process.env.NEXT_PUBLIC_SITE_URL = 'http://localhost:3000';
+        process.env.VERCEL_PROJECT_PRODUCTION_URL = 'campus-connect-gat.vercel.app';
+
+        expect(await resolveSiteUrl('https://campus-connect-custom.vercel.app/')).toBe(
+          'https://campus-connect-custom.vercel.app'
+        );
+        expect(await resolveSiteUrl()).toBe('https://campus-connect-gat.vercel.app');
+
+        delete process.env.VERCEL_PROJECT_PRODUCTION_URL;
+        process.env.VERCEL = '1';
+        expect(await resolveSiteUrl()).toBe('https://campus-connect-nine-sable.vercel.app');
+
+        const req = new Request('http://localhost:3000/api/certificates/123', {
+          headers: {
+            'x-forwarded-host': 'campusconnect-prod.vercel.app',
+            'x-forwarded-proto': 'https',
+          },
+        });
+        expect(extractOriginFromRequest(req)).toBe('https://campusconnect-prod.vercel.app');
+      } finally {
+        if (prevSiteUrl === undefined) delete process.env.NEXT_PUBLIC_SITE_URL;
+        else process.env.NEXT_PUBLIC_SITE_URL = prevSiteUrl;
+        if (prevVercelProd === undefined) delete process.env.VERCEL_PROJECT_PRODUCTION_URL;
+        else process.env.VERCEL_PROJECT_PRODUCTION_URL = prevVercelProd;
+        if (prevVercel === undefined) delete process.env.VERCEL;
+        else process.env.VERCEL = prevVercel;
+      }
     });
   });
 });

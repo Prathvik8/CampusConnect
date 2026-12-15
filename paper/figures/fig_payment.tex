@@ -1,0 +1,45 @@
+% Figure 4: Razorpay Payment Verification & Idempotent Webhook Sequence (Two-Column Wide)
+\begin{figure*}[!t]
+\centering
+\resizebox{0.88\textwidth}{!}{%
+\begin{tikzpicture}[
+  actor/.style={rectangle, draw=black!80, rounded corners=2pt, fill=blue!6, font=\footnotesize\bfseries, minimum width=2.6cm, minimum height=0.62cm, align=center},
+  msg/.style={->, >=Latex, line width=0.65pt, draw=black!85},
+  ret/.style={->, >=Latex, dashed, line width=0.65pt, draw=black!70},
+  note/.style={rectangle, draw=black!50, fill=orange!5, rounded corners=2pt, font=\scriptsize, align=center, inner sep=2.5pt}
+]
+
+% Lifelines
+\node[actor] (u) at (0,0) {Participant Browser};
+\node[actor] (s) at (4.3,0) {Next.js Server Action};
+\node[actor] (d) at (8.6,0) {Supabase PostgreSQL};
+\node[actor] (r) at (12.9,0) {Razorpay API / Checkout};
+
+\draw[gray, dashed] (0,-0.35) -- (0,-6.65);
+\draw[gray, dashed] (4.3,-0.35) -- (4.3,-6.65);
+\draw[gray, dashed] (8.6,-0.35) -- (8.6,-6.65);
+\draw[gray, dashed] (12.9,-0.35) -- (12.9,-6.65);
+
+% Messages
+\draw[msg] (0,-0.72) -- node[above, font=\scriptsize] {1. \texttt{createPaymentOrderAction(eventId)}} (4.3,-0.72);
+\draw[msg] (4.3,-1.20) -- node[above, font=\scriptsize] {2. Verify role, window, capacity} (8.6,-1.20);
+\draw[msg] (4.3,-1.68) -- node[above, font=\scriptsize, pos=0.65] {3. \texttt{POST /v1/orders} (INR $\times$ 100 paise)} (12.9,-1.68);
+\draw[msg] (4.3,-2.16) -- node[above, font=\scriptsize] {4. Insert pending row (\texttt{status='cancelled'}) + \texttt{payments}} (8.6,-2.16);
+\draw[ret] (4.3,-2.64) -- node[above, font=\scriptsize] {5. Return \texttt{orderId}, \texttt{amount}, \texttt{keyId}} (0,-2.64);
+
+\draw[msg] (0,-3.12) -- node[above, font=\scriptsize, pos=0.5] {6. Open Checkout (UPI / Cards / Netbanking)} (12.9,-3.12);
+\draw[ret] (12.9,-3.60) -- node[above, font=\scriptsize] {7. Return \texttt{order\_id}, \texttt{payment\_id}, \texttt{signature}} (0,-3.60);
+
+\draw[msg] (0,-4.08) -- node[above, font=\scriptsize] {8. \texttt{verifyPaymentAction(...)}} (4.3,-4.08);
+\node[note] at (4.3,-4.56) {9. \texttt{timingSafeEqual} HMAC-SHA256 + Order Ownership Check};
+\draw[msg] (4.3,-5.06) -- node[above, font=\scriptsize, pos=0.65] {10. \texttt{GET /v1/payments/:id} (Verify status \& exact paise)} (12.9,-5.06);
+\draw[msg] (4.3,-5.54) -- node[above, font=\scriptsize] {11. Confirm \texttt{registered}, \texttt{paid}, \texttt{cc\_paid\_...} hash} (8.6,-5.54);
+
+\draw[msg, draw=teal!70!black] (12.9,-6.04) -- node[above, font=\scriptsize, pos=0.55] {12. Async Webhook \texttt{POST /api/webhooks/razorpay} (HMAC + Idempotent)} (4.3,-6.04);
+\draw[msg, draw=teal!70!black] (4.3,-6.46) -- node[above, font=\scriptsize] {13. Reconcile delayed/closed-browser payment} (8.6,-6.46);
+
+\end{tikzpicture}%
+}
+\caption{End-to-end Razorpay payment creation, synchronous server-side verification, and asynchronous idempotent webhook reconciliation.}
+\label{fig:payment}
+\end{figure*}

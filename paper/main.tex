@@ -1,0 +1,210 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds,calc}
+
+\hyphenation{op-tical net-works semi-conduc-tor Campus-Connect Supabase Razor-pay Postgre-SQL}
+
+\begin{document}
+
+\title{CampusConnect: A Centralized College Club and Event Management Platform}
+
+\author{\IEEEauthorblockN{Prathvik Kumar Shetty}
+\IEEEauthorblockA{\textit{Department of Computer Science and Engineering}, \textit{Global Academy of Technology}, Bengaluru, India\\
+Email: \textit{[institutional-email@gat.ac.in]}}}
+
+\maketitle
+
+\begin{abstract}
+Collegiate event coordination frequently relies on fragmented messaging groups, ad-hoc registration forms, manual payment screenshots, and paper attendance sheets, creating seat overbooking, reconciliation delays, refund disputes, and ticket-sharing vulnerabilities. This paper presents \textit{CampusConnect}, a centralized full-stack platform engineered for Global Academy of Technology, Bengaluru, using Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, Supabase PostgreSQL with Row Level Security (RLS), and Razorpay APIs. The platform enforces strict role segregation across Participants, Club Organizers, and Administrators---blocking admin access to club financial records---while eliminating seat races via PostgreSQL \texttt{SELECT ... FOR UPDATE} locks and First-In-First-Out (FIFO) waitlists. Paid admissions require timing-safe HMAC-SHA256 verification and idempotent asynchronous webhooks confirming exact INR-to-paise settlement; snapshot-preserved refund policies automate gateway payouts on cancellation; and single-use SHA-256 QR passes checked atomically at gates unlock verifiable PDF certificates tied to the live deployment domain. Static TypeScript checking, 60 mocked unit/integration tests across four Vitest suites, and full production bundling passed without errors; an empirical campus evaluation protocol with unmeasured placeholder targets is specified for live trials.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Campus event management, role-based access control, PostgreSQL RLS, Razorpay UPI, HMAC-SHA256 verification, automated refund policy, QR attendance, certificate verification.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Student chapters, technical societies, and cultural committees regularly run hackathons, competitions, and workshops, yet many campuses manage discovery, onboarding, payments, and attendance across disconnected consumer utilities~\cite{jeny2022college}. Such decentralization causes five systemic failures: (1)~\textit{concurrency overbooking} when form tools evaluate seats optimistically; (2)~\textit{unverified fee reconciliation} via manual transaction IDs or screenshots; (3)~\textit{refund disputes} caused by unversioned policy changes and unautomated waitlist promotion; (4)~\textit{ticket forgery and duplicate gate check-ins} from plaintext passes~\cite{srivastava2023advance}; and (5)~\textit{cross-role privilege leakage} exposing club ledgers or organizer controls~\cite{sandhu1996rbac}.
+
+To resolve these gaps, \textit{CampusConnect} unifies club governance, event discovery, customizable registration forms, automated Razorpay checkout and refunds, cryptographic QR gate ticketing, check-in-gated PDF certificates, and club analytics within a single Next.js 16 and Supabase PostgreSQL architecture. Key contributions include:
+\begin{itemize}
+  \item Strict three-role isolation spanning edge proxy guards, server actions, and PostgreSQL RLS with administrative isolation from club financial ledgers.
+  \item Race-free registration using \texttt{SELECT ... FOR UPDATE} capacity locks, automatic waitlist queuing, and chronological FIFO seat promotion.
+  \item Zero-trust payment and cancellation orchestration combining timing-safe HMAC-SHA256 verification, server-to-server Razorpay queries, idempotent webhooks, and immutable refund-policy snapshots.
+  \item Single-use SHA-256 gate passes checked atomically under unique constraints, unlocking dynamically verified PDF credentials.
+\end{itemize}
+
+\section{Related Work and Comparative Analysis}
+Role-Based Access Control (RBAC96)~\cite{sandhu1996rbac} and the NIST RBAC standard~\cite{ferraiolo2001rbac} establish least-privilege separation-of-duty models, which CampusConnect specializes across three platform roles scoped by \texttt{organization\_members}. In academic event automation, Jeny et al.~\cite{jeny2022college} replaced paper sign-ups with an MVC web portal and alerts, though without gateway payment reconciliation, policy-driven refunds, or transactional seat locking.
+
+QR ticketing grounded in ISO/IEC 18004~\cite{iso2015qr} has been applied to classroom and campus attendance by Nalintipwong et al.~\cite{nalintipwong2019qrclass}, Nuhi et al.~\cite{nuhi2020smart}, and Srivastava et al.~\cite{srivastava2023advance}; CampusConnect strengthens these workflows by storing only SHA-256 digests~\cite{nist2015shs}, gating QR rendering on verified payment settlement, and preventing replay atomically in SQL. For digital payments, Kumar et al.~\cite{kumar2020upi} highlighted UPI risks when relying on client callbacks alone. CampusConnect relies on RFC 7519 JWT validation~\cite{jones2015jwt}, RFC 2104 HMAC-SHA256 authentication~\cite{krawczyk1997hmac,razorpay2026docs}, PostgreSQL RLS and row locks~\cite{postgres2026rls}, and OWASP CSV formula neutralization~\cite{owasp2026csv}, while specifying Brooke's System Usability Scale (SUS)~\cite{brooke1996sus} for future live trials. Table~\ref{tab:comparison} contrasts conventional setups against CampusConnect.
+
+\begin{table}[!t]
+\centering
+\caption{Comparison Between Fragmented Workflows and CampusConnect}
+\label{tab:comparison}
+\begin{tabular}{@{}p{2.05cm}p{2.6cm}p{3.0cm}@{}}
+\toprule
+\textbf{Dimension} & \textbf{Traditional Setup} & \textbf{CampusConnect} \\
+\midrule
+Club/Event Hub & Scattered chats/posters & RLS-governed directory \\
+Seat Capacity & Manual count; overbooks & SQL \texttt{FOR UPDATE} + FIFO waitlist \\
+Custom Forms & External survey links & Built-in JSONB form builder \\
+Fee Collection & Manual UTR/screenshots & Razorpay + HMAC/webhook \\
+Refunds & Ad-hoc manual transfers & Policy snapshots + Refunds API \\
+Attendance & Paper/reusable QR links & SHA-256 tokens + \texttt{jsQR} scan \\
+Certificates & Bulk mail-merge PDFs & Check-in-gated \texttt{jsPDF} + \texttt{/verify} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{System Architecture, Roles, and Data Model}
+CampusConnect runs as a serverless application on Next.js 16.4.6 (App Router), React 19.3.0, TypeScript 5, and Tailwind CSS 4 deployed on Vercel (\url{https://campus-connect-nine-sable.vercel.app/}), backed by Supabase PostgreSQL, Auth, and Storage (Fig.~\ref{fig:architecture}).
+
+\input{figures/fig_architecture}
+
+\subsection{Edge Proxy, Fast Auth, Caching, and Origin Resolution}
+Public discovery pages (\texttt{/events}, \texttt{/clubs}) use React Server Components backed by \texttt{unstable\_cache} with tagged invalidation (\texttt{updateTag('events')}, \texttt{updateTag('clubs')}) so deadline and seat-count changes propagate immediately. Protected paths (\texttt{/admin/*}, \texttt{/club/*}, \texttt{/participant/*}, \texttt{/dashboard/*}, \texttt{/check-in/*}, \texttt{/profile}, \texttt{/change-password}) pass through \texttt{src/proxy.ts}, where \texttt{verifySessionFast} caches Supabase JWKS for 24\,h and validates JWTs locally via \texttt{getClaims()} in $\approx$1\,ms~\cite{jones2015jwt} before routing by authoritative \texttt{profiles.role} (cached 60\,s) and enforcing \texttt{must\_change\_password}. To prevent local environment variables from leaking into hosted PDFs or emails, \texttt{resolveSiteUrl} inspects \texttt{x-forwarded-host}, \texttt{x-forwarded-proto}, and Vercel deployment variables ahead of any localhost fallback.
+
+\subsection{Three-Role Isolation and Database Schema}
+Authorization segregates Participants, Club Organizers, and Administrators across UI routes, Server Actions, and PostgreSQL helper functions (\texttt{is\_admin}, \texttt{is\_org\_member})~\cite{postgres2026rls}, as summarized in Fig.~\ref{fig:roles}. Administrators provision clubs, generate 16-character cryptographic temporary passwords (\texttt{Tmp\_...}), suspend/soft-delete clubs, and inspect \texttt{admin\_audit\_logs}, while UI redirects (\texttt{/admin/settlements} $\to$ \texttt{/admin/dashboard}) and server-action guards block admin access to club payments, UPI details, or refund queues.
+
+\input{figures/fig_roles}
+
+State persists across eight SQL migrations (\texttt{001}--\texttt{008}; Fig.~\ref{fig:er_diagram}) spanning \texttt{auth.users}, \texttt{profiles} (with institutional USN validation), \texttt{organizations}, \texttt{organization\_members}, \texttt{events}, \texttt{registrations}, \texttt{event\_checkins}, \texttt{payments}, \texttt{refunds}, \texttt{certificates}, \texttt{club\_upi\_details}, and \texttt{admin\_audit\_logs}. (Migration \texttt{006} defines \texttt{club\_settlements}, unused since production tracks payments per club.) Composite B-tree indexes accelerate event discovery, gate hash lookup, and FIFO waitlists, while \texttt{getSchemaCapabilities} (probed every 10\,min) supports graceful comment-marker (\texttt{<!--cc\_*-->}) and prefixed-hash fallbacks when optional columns lag behind code rollouts.
+
+\input{figures/fig_er_diagram}
+
+\section{Core Transactional and Security Workflows}
+
+\subsection{Concurrency-Safe Registration, Deadlines, and Forms}
+Organizers define dynamic schemas (\texttt{events.custom\_questions}) rendered in \texttt{CustomQuestionsModal}, configure cropping ratios (\texttt{1:1} circular avatars; \texttt{free}, \texttt{1:1}, \texttt{16:9}, \texttt{4:3}, \texttt{3:4} banners) in \texttt{ImageCropModal} backed by \texttt{persistUploadedImage}, and store NPCI-validated receiving VPAs in \texttt{club\_upi\_details}. Registration cutoffs rely strictly on \texttt{registration\_deadline} (falling back to \texttt{starts\_at} only when \texttt{NULL} via \texttt{getRegistrationWindowState}); after any confirmed payment, \texttt{updateEventDetailsAction} locks price and fee type while permitting schedule updates.
+
+For event $e$ with capacity $C_e \in \mathbb{Z}^+$, active registrations $R_e(t)$, and FIFO waitlist $W_e(t)$, PostgreSQL RPC \texttt{register\_for\_event} acquires a row-level lock via \texttt{SELECT ... FOR UPDATE} on \texttt{events}, enforcing:
+\begin{equation}
+\left| R_e(t) \right| \le C_e \quad \forall t \ge 0.
+\label{eq:capacity}
+\end{equation}
+Overflow entries queue into $W_e(t)$ and promote $\arg\min_{w \in W_e(t)} \text{registered\_at}(w)$ automatically upon cancellation (Fig.~\ref{fig:registration}).
+
+\input{figures/fig_registration}
+
+\subsection{Automated Razorpay Verification and Webhooks}
+Each confirmed pass generates a 24-byte CSPRNG token and server-stored digest:
+\begin{equation}
+\tau = \texttt{cc\_tk\_} \parallel \text{Hex}\big(\text{CSPRNG}(24)\big), \quad H(\tau) = \text{SHA256}(\tau).
+\label{eq:token}
+\end{equation}
+For paid events ($p > 0$), \texttt{createPaymentOrderAction} validates capacity, converts INR to integer paise, creates a Razorpay order (\texttt{POST /v1/orders}), and writes a non-seat-holding pending row (\texttt{status = 'cancelled'}, \texttt{payment\_status = 'pending'}, \texttt{pending\_pay\_...}) in \texttt{registrations} and \texttt{payments} (Fig.~\ref{fig:payment}). Under \texttt{rzp\_test\_*} keys, \texttt{RegisterButton.tsx} configures test Netbanking, Card, Wallet, and UPI \texttt{collect} blocks to avoid external mobile app redirects during testing.
+
+\input{figures/fig_payment}
+
+Upon checkout completion, \texttt{verifyPaymentAction} computes:
+\begin{equation}
+\sigma_{\text{exp}} = \text{HMAC-SHA256}\big(K_s,\; \text{order\_id} \parallel \texttt{"|"} \parallel \text{payment\_id}\big),
+\label{eq:hmac}
+\end{equation}
+verifies $\sigma_{\text{exp}} = \sigma_{\text{prov}}$ via \texttt{crypto.timingSafeEqual}, validates order ownership, checks idempotency and remaining seats, and queries \texttt{GET /v1/payments/:id} to confirm \texttt{'captured'}/\texttt{'authorized'} status, \texttt{'INR'}, matching \texttt{order\_id}, and exact paise before admitting the attendee. Asynchronous \texttt{POST /api/webhooks/razorpay} verifies raw-body HMAC signatures (HTTP 503 if secret missing; 401 if invalid) across \texttt{payment.captured}, \texttt{order.paid}, and \texttt{payment.failed}, reconciling closed-browser completions idempotently.
+
+\subsection{Policy Snapshots and Automated Refunds}
+Every confirmed registration stores an immutable \texttt{refund\_policy\_snapshot} evaluating \texttt{full}, \texttt{partial}, \texttt{time\_based}, or \texttt{no\_refund} rules (Table~\ref{tab:refund_policies}). Given $A_{\text{paid}} \ge 0$, lead hours $\Delta h = (T_s - T_c)/3600$, deadline $H_d \ge 0$, tier percentage $p_k$ ($\Delta h \ge h_k$), and policy percentage $p \in [0, 100]$, \texttt{getPreCancellationSummaryAction} computes:
+{\small
+\begin{equation}
+\begin{aligned}
+R_{\text{amt}} =\;& \\[-4pt]
+&\hspace{-1.2em}
+\begin{cases}
+0, & A_{\text{paid}} \le 0 \lor \Delta h \le 0 \\[-2pt]
+   & \quad\lor\;\text{type}=\texttt{no\_refund}, \\[3pt]
+\min\!\big(A_{\text{paid}}, \lfloor \tfrac{A_{\text{paid}} p_k}{100} + 0.5 \rfloor\big), & \text{type}=\texttt{time\_based} \land \exists\, k, \\[3pt]
+\min\!\big(A_{\text{paid}}, \lfloor \tfrac{A_{\text{paid}} p}{100} + 0.5 \rfloor\big), & \text{type} \in \{\texttt{full},\texttt{partial}\} \\[-2pt]
+   & \quad\land\;\Delta h \ge H_d, \\[3pt]
+0, & \text{otherwise}.
+\end{cases}
+\end{aligned}
+\label{eq:refund}
+\end{equation}
+}%
+Upon confirmation, \texttt{cancel\-Registration\-With\-RefundAction} triggers Razorpay \texttt{POST /v1/payments/:id/refund} (capped at $A_{\text{paid}}$), maps gateway responses strictly to \texttt{'successful'} or \texttt{'processing'} (never masking pending/failed transfers), enables retry of \texttt{'failed'} payouts via \texttt{retry\-Razorpay\-RefundAction}, supports organizer full-event cancellation (\texttt{cancel\-Event\-With\-Full\-RefundsAction}), syncs \texttt{refund.processed}/\texttt{refund.failed} webhooks, revokes the QR hash (\texttt{cc\_cancelled\_...}), and promotes the waitlist (Fig.~\ref{fig:refund}).
+
+\begin{table}[!t]
+\centering
+\caption{Event Refund Policy Configurations}
+\label{tab:refund_policies}
+\begin{tabular}{@{}p{1.9cm}p{2.25cm}p{3.5cm}@{}}
+\toprule
+\textbf{Policy} & \textbf{Parameters} & \textbf{Refund Rule} \\
+\midrule
+\texttt{full} & $p = 100, H_d$ & 100\% if $\Delta h \ge H_d$ before kickoff \\
+\texttt{partial} & $p \in (0,100), H_d$ & $p\%$ if $\Delta h \ge H_d$ before kickoff \\
+\texttt{time\_based} & Rules $\{(h_k, p_k)\}$ & Highest $p_k$ where $\Delta h \ge h_k$ \\
+\texttt{no\_refund} & $p = 0$ & $R_{\text{amt}} = 0$; seat/pass still cancels \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\input{figures/fig_refund}
+
+\subsection{Single-Use QR Check-In, Notifications, and Certificates}
+Passes (\texttt{/tickets/[registrationId]}) render QR matrices via \texttt{qrcode} only for active, paid (when applicable), upcoming passes. Authorized organizers scan via \texttt{QRScanner.tsx} (\texttt{jsQR}, 2\,s cooldown) into \texttt{POST /api/check-in} (\texttt{processTicketCheckinAction}), enforcing six sequential guards (role, event active, same-event ID, non-cancelled, non-waitlisted, paid) before RPC \texttt{validate\_and\_checkin\_ticket} inserts into \texttt{event\_checkins} under \texttt{UNIQUE(registration\_id)}---rejecting duplicates deterministically on SQLSTATE \texttt{23505} (Fig.~\ref{fig:checkin_cert}).
+
+Verified attendees unlock \texttt{/api/\allowbreak{}certificates/\allowbreak{}[registrationId]} (enforcing 401/403 owner/club/admin authorization and \texttt{Cache-Control: private, no-store}), generating credential \texttt{CC-CERT-2026-\allowbreak{}<SLUG4>-\allowbreak{}<REG8>}, upserting \texttt{certificates}, and rendering a landscape A4 \texttt{jsPDF} credential whose QR points to \texttt{/verify/[code]} using the live origin. Meanwhile, \texttt{/dashboard/analytics} computes club-scoped receipts, refunds, net revenue, and turnout; \texttt{/api/events/\allowbreak{}[eventId]/export} applies OWASP CSV formula neutralization (\texttt{/\textasciicircum[=+-\textbackslash t\textbackslash r@]/}); and \texttt{/api/cron/reminders} dispatches idempotent 24\,h Nodemailer alerts.
+
+\input{figures/fig_checkin_cert}
+
+\section{Results, Scope Limitations, and Evaluation Plan}
+All static analysis, unit/integration suites, and production build checks ran cleanly after final code edits (Table~\ref{tab:verification}). Across the 60 Vitest tests, \texttt{core.test.ts} (13) verifies CSPRNG entropy, SHA-256 determinism, Zod schemas, and QR parsing; \texttt{enhanced-operations.test.ts} (16) validates FIFO waitlists, simulated emails, certificates, and strict deadlines; \texttt{cancellations-refunds-settlements.test.ts} (20) covers refund math, NPCI VPA checks, and admin financial isolation; and \texttt{qa-security-payments-checkin.test.ts} (11) exercises cross-club mutation blocks, payment bypass prevention, HMAC/webhook idempotency, IDOR cancellation blocks, check-in guards, CSV sanitization, certificate auth, and Vercel domain resolution.
+
+\begin{table}[!t]
+\centering
+\caption{Post-Edit Automated Verification Summary}
+\label{tab:verification}
+\begin{tabular}{@{}p{1.95cm}p{2.35cm}p{0.8cm}p{2.4cm}@{}}
+\toprule
+\textbf{Check} & \textbf{Command} & \textbf{Status} & \textbf{Verified Scope} \\
+\midrule
+Type Check & \texttt{npx tsc --noEmit} & PASS & 0 errors (app + tests) \\
+Test Suite & \texttt{npx vitest run} & PASS & 4 files, 60 mocked tests \\
+Prod Build & \texttt{npx next build --webpack} & PASS & 42 routes, 33 static tasks \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Because Vitest suites run against mocked Supabase and Razorpay abstractions, concurrent fest load latencies, live UPI checkout timing, and sustained gate-scanner throughput remain unmeasured in multi-user production trials. Table~\ref{tab:eval_protocol} specifies the empirical evaluation protocol and placeholder targets for live Global Academy of Technology deployment testing using isolated Razorpay Test Mode events.
+
+\begin{table}[!t]
+\centering
+\caption{Planned Campus Evaluation Protocol (Unmeasured Targets)}
+\label{tab:eval_protocol}
+\begin{tabular}{@{}p{2.20cm}p{2.55cm}p{1.10cm}p{1.25cm}@{}}
+\toprule
+\textbf{Metric} & \textbf{Methodology} & \textbf{Target} & \textbf{Observed} \\
+\midrule
+Concurrent Seats & $N > C_e$ burst vs. RPC lock & 0 overbooks & [TBD] \\
+Order/Verify Time & \texttt{/v1/orders} \& \texttt{/payments} logs & $<$ 1500\,ms & [TBD] \\
+Webhook Sync & Capture to \texttt{/api/webhooks/\allowbreak{}razorpay} & $<$ 5000\,ms & [TBD] \\
+Refund Sync & Test API + \texttt{refund.\allowbreak{}processed} & 100\% sync & [TBD] \\
+Gate Scan Speed & \texttt{jsQR} to \texttt{/api/check-in} 200 & $<$ 800\,ms & [TBD] \\
+Usability (SUS) & Brooke 10-item survey ($N \ge 30$)~\cite{brooke1996sus} & $\ge 75/100$ & [TBD] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusion and Future Enhancements}
+CampusConnect delivers a cohesive, role-segregated campus club and event platform spanning discovery, PostgreSQL row-locked registration and FIFO waitlists, dual-verified Razorpay checkout and automated refunds, single-use SHA-256 QR check-ins, and verifiable PDF certificates. Automated TypeScript checks, 60 Vitest tests, and 42-route Next.js bundling verify core invariants, while future work includes interactive \texttt{recharts} analytics visualizations, Razorpay Route per-club split payouts, edge rate limiting with IndexedDB offline gate caching, and executing the campus SUS benchmark in Table~\ref{tab:eval_protocol}.
+
+\IEEEtriggeratref{11}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

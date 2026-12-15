@@ -21,6 +21,7 @@ import {
 import { DEFAULT_REFUND_POLICY } from '@/lib/refundPolicyHelper';
 import { sendRegistrationConfirmationEmail } from '@/lib/email';
 import { formatDate } from '@/lib/utils';
+import { resolveSiteUrl } from '@/lib/serverUrl';
 import { revalidatePath, updateTag } from 'next/cache';
 
 export interface CreatePaymentOrderResult {
@@ -593,7 +594,7 @@ export async function verifyPaymentAction({
     // 7. Send email confirmation with QR ticket link
     const studentEmail = user.email || '';
     const studentName = profile?.full_name || 'Participant';
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+    const siteUrl = await resolveSiteUrl();
 
     if (studentEmail && confirmedId) {
       await sendRegistrationConfirmationEmail({

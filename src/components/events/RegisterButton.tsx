@@ -282,6 +282,8 @@ export function RegisterButton({
 
         setIsModalOpen(false);
 
+        const isTestApiKey = Boolean(orderRes.keyId?.startsWith('rzp_test_'));
+
         const rzpOptions = {
           key: orderRes.keyId,
           amount: orderRes.amount,
@@ -293,6 +295,34 @@ export function RegisterButton({
             name: orderRes.userDetails?.name || '',
             email: orderRes.userDetails?.email || '',
           },
+          ...(isTestApiKey
+            ? {
+                config: {
+                  display: {
+                    blocks: {
+                      test_methods: {
+                        name: 'Razorpay Test API (Netbanking • Card • Wallet)',
+                        instruments: [
+                          { method: 'netbanking' },
+                          { method: 'card' },
+                          { method: 'wallet' },
+                        ],
+                      },
+                      test_upi: {
+                        name: 'UPI Test ID (No App Redirect)',
+                        instruments: [
+                          { method: 'upi', flows: ['collect'] },
+                        ],
+                      },
+                    },
+                    sequence: ['block.test_methods', 'block.test_upi'],
+                    preferences: {
+                      show_default_blocks: false,
+                    },
+                  },
+                },
+              }
+            : {}),
           theme: {
             color: '#3457D5',
           },

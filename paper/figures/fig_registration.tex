@@ -1,0 +1,42 @@
+% Figure 3: Participant Registration, Capacity Locking & Auto-Promotion Workflow
+\begin{figure}[!t]
+\centering
+\resizebox{0.92\columnwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.34cm and 0.45cm,
+  proc/.style={rectangle, draw=black!75, rounded corners=3pt, fill=white, align=center, font=\scriptsize, text width=4.6cm, minimum height=0.62cm, inner sep=4pt, line width=0.55pt},
+  dec/.style={diamond, aspect=2.5, draw=black!75, fill=orange!6, align=center, font=\scriptsize, inner sep=1.5pt, line width=0.55pt},
+  term/.style={rectangle, draw=black!80, rounded corners=8pt, fill=teal!8, align=center, font=\scriptsize\bfseries, minimum height=0.58cm, inner sep=5pt, line width=0.6pt},
+  arr/.style={->, >=Latex, line width=0.6pt, draw=black!80}
+]
+
+\node[term] (start) {Participant Submits Registration Form};
+\node[proc, below=of start] (auth) {Verify \texttt{participant} Role, Published State, and \texttt{registration\_deadline} / \texttt{starts\_at}};
+\node[dec, below=of auth] (dup) {Active / Waitlisted\\Row Exists?};
+\node[proc, right=0.8cm of dup, text width=2.4cm, fill=yellow!8] (retdup) {Return Existing Pass or Waitlist Position};
+\node[proc, below=of dup] (lock) {Count Active Seats (\texttt{SELECT ... FOR UPDATE})};
+\node[dec, below=of lock] (cap) {Active Count\\$<$ Capacity?};
+\node[proc, left=0.8cm of cap, text width=2.85cm, fill=orange!7] (waitlist) {Insert \texttt{status='waitlisted'} + Queue Notice Email};
+\node[dec, below=of cap] (paid) {Event Paid\\(\texttt{price} $> 0$)?};
+\node[proc, right=0.8cm of paid, text width=2.85cm, fill=blue!6] (rzp) {Init Razorpay Order (\texttt{status='cancelled'} Pending Verification)};
+\node[term, below=0.55cm of paid, text width=4.6cm] (confirm) {Assign \texttt{status='registered'} + SHA-256 Token\\+ Confirmation Email};
+\node[proc, below=0.55cm of waitlist, text width=2.6cm, fill=green!7] (promo) {Cancel Frees Seat $\rightarrow$ FIFO Waitlist Auto-Promotion};
+
+\draw[arr] (start) -- (auth);
+\draw[arr] (auth) -- (dup);
+\draw[arr] (dup) -- node[above, font=\scriptsize] {Yes} (retdup);
+\draw[arr] (dup) -- node[right, font=\scriptsize] {No} (lock);
+\draw[arr] (lock) -- (cap);
+\draw[arr] (cap) -- node[above, font=\scriptsize] {No} (waitlist);
+\draw[arr] (cap) -- node[right, font=\scriptsize] {Yes} (paid);
+\draw[arr] (paid) -- node[above, font=\scriptsize] {Yes} (rzp);
+\draw[arr] (paid) -- node[right, font=\scriptsize] {Free} (confirm);
+\draw[arr] (rzp.south) |- (confirm.east);
+\draw[arr] (promo) -- (confirm.west);
+\draw[arr, dashed] (waitlist) -- (promo);
+
+\end{tikzpicture}%
+}
+\caption{Participant registration workflow showing deadline checks, serialized capacity checks, paid-event bypass prevention, waitlist queuing, and FIFO auto-promotion.}
+\label{fig:registration}
+\end{figure}

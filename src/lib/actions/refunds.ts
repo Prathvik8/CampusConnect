@@ -22,6 +22,7 @@ import { createRazorpayRefund, isRazorpayConfigured } from '@/lib/razorpay';
 import { generateTicketToken, hashTicketToken } from '@/lib/tickets';
 import { sendWaitlistPromotionEmail } from '@/lib/email';
 import { formatDate } from '@/lib/utils';
+import { resolveSiteUrl } from '@/lib/serverUrl';
 import { revalidatePath, updateTag } from 'next/cache';
 
 function revalidateAllFinancialPaths(eventId?: string) {
@@ -416,7 +417,7 @@ export async function cancelRegistrationWithRefundAction({
         }
 
         if (candEmail) {
-          const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+          const siteUrl = await resolveSiteUrl();
           await sendWaitlistPromotionEmail({
             to: candEmail,
             studentName: candProfile?.full_name || 'Participant',

@@ -1,0 +1,57 @@
+% Figure 1: Overall System Architecture of CampusConnect (Two-Column Wide)
+\begin{figure*}[!t]
+\centering
+\resizebox{0.92\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.55cm and 1.1cm,
+  box/.style={rectangle, draw=black!75, rounded corners=3pt, fill=white, align=center, font=\footnotesize, minimum height=0.75cm, inner sep=4pt, line width=0.6pt},
+  layer/.style={rectangle, draw=black!45, dashed, rounded corners=4pt, fill=black!3, inner sep=7pt},
+  ext/.style={rectangle, draw=black!75, rounded corners=3pt, fill=blue!5, align=center, font=\footnotesize, minimum height=0.75cm, inner sep=4pt, line width=0.6pt},
+  db/.style={cylinder, shape border rotate=90, draw=black!75, aspect=0.2, fill=teal!6, align=center, font=\footnotesize, minimum height=0.95cm, minimum width=2.8cm, line width=0.6pt},
+  arr/.style={->, >=Latex, line width=0.7pt, draw=black!80},
+  biarr/.style={<->, >=Latex, line width=0.7pt, draw=black!80}
+]
+
+% Client Tier
+\node[box, minimum width=2.7cm] (ui) {\textbf{Web Client (React 19)}\\Tailwind CSS + TypeScript\\Portals, \texttt{ImageCropModal}};
+\node[box, below=0.4cm of ui, minimum width=2.7cm] (scanner) {\textbf{Gate Camera \& Media}\\HTML5 Canvas + \texttt{jsQR}\\Razorpay Checkout SDK};
+
+% Edge / Proxy Guard
+\node[box, right=1.25cm of ui, minimum width=2.7cm, fill=orange!6] (proxy) {\textbf{Next.js Proxy Guard}\\Session Cookie Check\\JWKS \texttt{getClaims()} ($\approx$1\,ms)\\Role Route Enforcement};
+
+% Application Server Tier (Next.js 16 App Router)
+\node[box, right=1.25cm of proxy, minimum width=3.1cm] (rsc) {\textbf{Next.js 16 RSC \& Cache}\\\texttt{unstable\_cache} + \texttt{updateTag}\\Event/Club Public Directory\\Analytics \& Passbook UI};
+\node[box, below=0.4cm of rsc, minimum width=3.1cm] (actions) {\textbf{Server Actions Layer}\\Zod Schema Validation\\Payments, Refunds, Waitlists\\Check-in \& Event Mutations};
+\node[box, below=0.4cm of actions, minimum width=3.1cm] (api) {\textbf{Route Handlers (/api/*)}\\Razorpay Webhooks, Export CSV\\Reminders Cron, \texttt{jsPDF} Certs\\REST \texttt{/api/check-in}};
+
+% Data & External Tier
+\node[db, right=2.15cm of rsc] (pg) {\textbf{Supabase PostgreSQL}\\RLS Policies, \texttt{FOR UPDATE}\\PL/pgSQL RPCs, Storage};
+\node[ext, above=0.42cm of pg, minimum width=3.0cm] (supaauth) {\textbf{Supabase Auth \& JWKS}\\Cookies (\texttt{@supabase/ssr})\\Admin User Provisioning};
+\node[ext, below=0.45cm of pg, minimum width=3.0cm] (rzp) {\textbf{Razorpay Gateway}\\Orders API, Refunds API\\UPI / Cards / Netbanking\\Signed Webhooks};
+\node[ext, below=0.45cm of rzp, minimum width=3.0cm] (smtp) {\textbf{Nodemailer Transport}\\SMTP / SendGrid / Sim Log\\Confirmation \& 24h Alerts};
+
+% Bounding Groups (Background)
+\begin{scope}[on background layer]
+  \node[layer, fit=(ui)(scanner), label={[font=\scriptsize\bfseries]above:Client Presentation Tier}] {};
+  \node[layer, fit=(rsc)(actions)(api), label={[font=\scriptsize\bfseries]above:Vercel Serverless Tier (Next.js 16 App Router)}] {};
+\end{scope}
+
+% Edges
+\draw[biarr] (ui) -- node[above, font=\scriptsize] {HTTPS} (proxy);
+\draw[arr] (scanner) -| node[below, pos=0.25, font=\scriptsize] {QR Scan / Order} (api);
+\draw[biarr] (proxy) -- (rsc);
+\draw[arr] (proxy) |- (actions);
+\draw[biarr] (rsc) -- node[above, font=\scriptsize] {Read/Tag} (pg);
+\draw[biarr] (actions) -- node[above, pos=0.42, font=\scriptsize, sloped] {RPC / SQL} ([yshift=-0.2cm]pg.west);
+\draw[biarr] ([yshift=0.18cm]api.east) -- ++(1.15,0) node[above, midway, font=\scriptsize] {Audit / Certs} |- ([yshift=-0.42cm]pg.west);
+\draw[biarr] (proxy) |- (supaauth);
+\draw[biarr] (actions) -- node[above, pos=0.58, font=\scriptsize, sloped] {Orders/Refunds} (rzp);
+\draw[arr] ([yshift=-0.12cm]rzp.west) -- ++(-1.05,0) node[below, midway, font=\scriptsize] {HMAC Webhook} |- ([yshift=0.02cm]api.east);
+\draw[arr] ([yshift=-0.35cm]actions.east) -- ++(0.35,0) |- ([yshift=0.18cm]smtp.west);
+\draw[arr] ([yshift=-0.25cm]api.east) |- node[below, pos=0.76, font=\scriptsize] {Email Dispatch} (smtp.west);
+
+\end{tikzpicture}%
+}
+\caption{High-level system architecture of CampusConnect deployed on Vercel with Next.js 16 App Router, Supabase PostgreSQL, Razorpay Payment Gateway, and Nodemailer notifications.}
+\label{fig:architecture}
+\end{figure*}

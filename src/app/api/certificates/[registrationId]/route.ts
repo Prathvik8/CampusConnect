@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getVerifiedCertificate } from '@/lib/certificates';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getFastServerUser } from '@/lib/supabase/auth-fast';
+import { extractOriginFromRequest } from '@/lib/serverUrl';
 
 interface RouteProps {
   params: Promise<{ registrationId: string }>;
@@ -19,7 +20,8 @@ export async function GET(request: NextRequest, { params }: RouteProps) {
   }
 
   try {
-    const result = await getVerifiedCertificate(registrationId);
+    const reqOrigin = extractOriginFromRequest(request);
+    const result = await getVerifiedCertificate(registrationId, reqOrigin);
 
     if (!result.success || !result.pdfBuffer) {
       return NextResponse.json(
@@ -70,7 +72,7 @@ export async function GET(request: NextRequest, { params }: RouteProps) {
       headers: {
         'Content-Type': 'application/pdf',
         'Content-Disposition': `attachment; filename="${filename}"`,
-        'Cache-Control': 'private, max-age=3600',
+        'Cache-Control': 'private, no-store',
       },
     });
   } catch (err: any) {

@@ -1,0 +1,1501 @@
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.12.13)  13 DEC 2026 18:29
+entering extended mode
+ restricted \write18 enabled.
+ %&-line parsing enabled.
+**./main.tex
+(main.tex
+LaTeX2e <2025-11-01>
+L3 programming layer <2025-12-24>
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/ieeetran\IEEEtran.cl
+s
+Document Class: IEEEtran 2015/08/26 V1.8b by Michael Shell
+-- See the "IEEEtran_HOWTO" manual for usage information.
+-- http://www.michaelshell.org/tex/ieeetran/
+\@IEEEtrantmpdimenA=\dimen148
+\@IEEEtrantmpdimenB=\dimen149
+\@IEEEtrantmpdimenC=\dimen150
+\@IEEEtrantmpcountA=\count275
+\@IEEEtrantmpcountB=\count276
+\@IEEEtrantmpcountC=\count277
+\@IEEEtrantmptoksA=\toks17
+LaTeX Font Info:    Trying to load font information for OT1+ptm on input line 5
+03.
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\ot1ptm.fd
+File: ot1ptm.fd 2001/06/04 font definitions for OT1/ptm.
+)
+-- Using 8.5in x 11in (letter) paper.
+-- Using PDF output.
+\@IEEEnormalsizeunitybaselineskip=\dimen151
+-- This is a 10 point document.
+LaTeX Encoding Info:    Redeclaring text command \textunderscore (encoding ?) o
+n input line 937.
+\CLASSINFOnormalsizebaselineskip=\dimen152
+\CLASSINFOnormalsizeunitybaselineskip=\dimen153
+\IEEEnormaljot=\dimen154
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <5> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <5> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <7> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <7> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <8> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <8> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <9> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <9> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <10> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <10> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <11> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <11> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <12> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <12> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <17> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <17> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <20> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <20> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <24> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <24> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+
+\IEEEquantizedlength=\dimen155
+\IEEEquantizedlengthdiff=\dimen156
+\IEEEquantizedtextheightdiff=\dimen157
+\IEEEilabelindentA=\dimen158
+\IEEEilabelindentB=\dimen159
+\IEEEilabelindent=\dimen160
+\IEEEelabelindent=\dimen161
+\IEEEdlabelindent=\dimen162
+\IEEElabelindent=\dimen163
+\IEEEiednormlabelsep=\dimen164
+\IEEEiedmathlabelsep=\dimen165
+\IEEEiedtopsep=\skip49
+\c@section=\count278
+\c@subsection=\count279
+\c@subsubsection=\count280
+\c@paragraph=\count281
+\c@IEEEsubequation=\count282
+\abovecaptionskip=\skip50
+\belowcaptionskip=\skip51
+\c@figure=\count283
+\c@table=\count284
+\@IEEEeqnnumcols=\count285
+\@IEEEeqncolcnt=\count286
+\@IEEEsubeqnnumrollback=\count287
+\@IEEEquantizeheightA=\dimen166
+\@IEEEquantizeheightB=\dimen167
+\@IEEEquantizeheightC=\dimen168
+\@IEEEquantizeprevdepth=\dimen169
+\@IEEEquantizemultiple=\count288
+\@IEEEquantizeboxA=\box53
+\@IEEEtmpitemindent=\dimen170
+\IEEEPARstartletwidth=\dimen171
+\c@IEEEbiography=\count289
+\@IEEEtranrubishbin=\box54
+) (C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/base\fontenc.sty
+Package: fontenc 2025/07/18 v2.1d Standard LaTeX package
+LaTeX Font Info:    Trying to load font information for T1+ptm on input line 11
+6.
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\t1ptm.fd
+File: t1ptm.fd 2001/06/04 font definitions for T1/ptm.
+))
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/base\inputenc.sty
+Package: inputenc 2024/02/08 v1.3d Input encoding file
+\inpenc@prehook=\toks18
+\inpenc@posthook=\toks19
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/cite\cite.sty
+LaTeX Info: Redefining \cite on input line 302.
+LaTeX Info: Redefining \nocite on input line 332.
+Package: cite 2015/02/27  v 5.5
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsmath.sty
+Package: amsmath 2025/07/09 v2.17z AMS math features
+\@mathmargin=\skip52
+
+For additional information on amsmath, use the `?' option.
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amstext.sty
+Package: amstext 2024/11/17 v2.01 AMS text
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsgen.sty
+File: amsgen.sty 1999/11/30 v2.0 generic functions
+\@emptytoks=\toks20
+\ex@=\dimen172
+)) (C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsbsy.st
+y
+Package: amsbsy 1999/11/29 v1.2d Bold Symbols
+\pmbraise@=\dimen173
+) (C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsopn.sty
+Package: amsopn 2022/04/08 v2.04 operator names
+)
+\inf@bad=\count290
+LaTeX Info: Redefining \frac on input line 233.
+\uproot@=\count291
+\leftroot@=\count292
+LaTeX Info: Redefining \overline on input line 398.
+LaTeX Info: Redefining \colon on input line 409.
+\classnum@=\count293
+\DOTSCASE@=\count294
+LaTeX Info: Redefining \ldots on input line 495.
+LaTeX Info: Redefining \dots on input line 498.
+LaTeX Info: Redefining \cdots on input line 619.
+\Mathstrutbox@=\box55
+\strutbox@=\box56
+LaTeX Info: Redefining \big on input line 721.
+LaTeX Info: Redefining \Big on input line 722.
+LaTeX Info: Redefining \bigg on input line 723.
+LaTeX Info: Redefining \Bigg on input line 724.
+\big@size=\dimen174
+LaTeX Font Info:    Redeclaring font encoding OML on input line 742.
+LaTeX Font Info:    Redeclaring font encoding OMS on input line 743.
+\macc@depth=\count295
+LaTeX Info: Redefining \bmod on input line 904.
+LaTeX Info: Redefining \pmod on input line 909.
+LaTeX Info: Redefining \smash on input line 939.
+LaTeX Info: Redefining \relbar on input line 969.
+LaTeX Info: Redefining \Relbar on input line 970.
+\c@MaxMatrixCols=\count296
+\dotsspace@=\muskip17
+\c@parentequation=\count297
+\dspbrk@lvl=\count298
+\tag@help=\toks21
+\row@=\count299
+\column@=\count300
+\maxfields@=\count301
+\andhelp@=\toks22
+\eqnshift@=\dimen175
+\alignsep@=\dimen176
+\tagshift@=\dimen177
+\tagwidth@=\dimen178
+\totwidth@=\dimen179
+\lineht@=\dimen180
+\@envbody=\toks23
+\multlinegap=\skip53
+\multlinetaggap=\skip54
+\mathdisplay@stack=\toks24
+LaTeX Info: Redefining \[ on input line 2950.
+LaTeX Info: Redefining \] on input line 2951.
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\amssymb.sty
+Package: amssymb 2013/01/14 v3.01 AMS font symbols
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\amsfonts.st
+y
+Package: amsfonts 2013/01/14 v3.01 Basic AMSFonts support
+\symAMSa=\mathgroup4
+\symAMSb=\mathgroup5
+LaTeX Font Info:    Redeclaring math symbol \hbar on input line 98.
+LaTeX Font Info:    Overwriting math alphabet `\mathfrak' in version `bold'
+(Font)                  U/euf/m/n --> U/euf/b/n on input line 106.
+))
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/graphics\graphicx.st
+y
+Package: graphicx 2024/12/31 v1.2e Enhanced LaTeX Graphics (DPC,SPQR)
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/graphics\keyval.sty
+Package: keyval 2022/05/29 v1.15 key=value parser (DPC)
+\KV@toks@=\toks25
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/graphics\graphics.st
+y
+Package: graphics 2024/08/06 v1.4g Standard LaTeX Graphics (DPC,SPQR)
+ (C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/graphics\trig.sty
+Package: trig 2023/12/02 v1.11 sin cos tan (DPC)
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/graphics-cfg\graphic
+s.cfg
+File: graphics.cfg 2016/06/04 v1.11 sample graphics configuration
+)
+Package graphics Info: Driver file: pdftex.def on input line 106.
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/graphics-def\pdftex.
+def
+File: pdftex.def 2025/09/29 v1.2d Graphics/color driver for pdftex
+))
+\Gin@req@height=\dimen181
+\Gin@req@width=\dimen182
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/booktabs\booktabs.st
+y
+Package: booktabs 2020/01/12 v1.61803398 Publication quality tables
+\heavyrulewidth=\dimen183
+\lightrulewidth=\dimen184
+\cmidrulewidth=\dimen185
+\belowrulesep=\dimen186
+\belowbottomsep=\dimen187
+\aboverulesep=\dimen188
+\abovetopsep=\dimen189
+\cmidrulesep=\dimen190
+\cmidrulekern=\dimen191
+\defaultaddspace=\dimen192
+\@cmidla=\count302
+\@cmidlb=\count303
+\@aboverulesep=\dimen193
+\@belowrulesep=\dimen194
+\@thisruleclass=\count304
+\@lastruleclass=\count305
+\@thisrulewidth=\dimen195
+) (C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/tools\array.sty
+Package: array 2025/09/25 v2.6n Tabular extension package (FMi)
+\col@sep=\dimen196
+\ar@mcellbox=\box57
+\extrarowheight=\dimen197
+\NC@list=\toks26
+\extratabsurround=\skip55
+\backup@length=\skip56
+\ar@cellbox=\box58
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/pgf/frontendlayer\ti
+kz.sty
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/pgf/basiclayer\pgf.s
+ty
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/pgf/utilities\pgfrcs
+.sty
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfu
+til-common.tex
+\pgfutil@everybye=\toks27
+\pgfutil@tempdima=\dimen198
+\pgfutil@tempdimb=\dimen199
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfu
+til-latex.def
+\pgfutil@abb=\box59
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfr
+cs.code.tex
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf\pgf.revision.t
+ex)
+Package: pgfrcs 2025-08-29 v3.1.11a (3.1.11a)
+))
+Package: pgf 2025-08-29 v3.1.11a (3.1.11a)
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/pgf/basiclayer\pgfco
+re.sty
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/pgf/systemlayer\pgfs
+ys.sty
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pg
+fsys.code.tex
+Package: pgfsys 2025-08-29 v3.1.11a (3.1.11a)
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfk
+eys.code.tex
+\pgfkeys@pathtoks=\toks28
+\pgfkeys@temptoks=\toks29
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfk
+eyslibraryfiltered.code.tex
+\pgfkeys@tmptoks=\toks30
+))
+\pgf@x=\dimen256
+\pgf@y=\dimen257
+\pgf@xa=\dimen258
+\pgf@ya=\dimen259
+\pgf@xb=\dimen260
+\pgf@yb=\dimen261
+\pgf@xc=\dimen262
+\pgf@yc=\dimen263
+\pgf@xd=\dimen264
+\pgf@yd=\dimen265
+\w@pgf@writea=\write3
+\r@pgf@reada=\read2
+\c@pgf@counta=\count306
+\c@pgf@countb=\count307
+\c@pgf@countc=\count308
+\c@pgf@countd=\count309
+\t@pgf@toka=\toks31
+\t@pgf@tokb=\toks32
+\t@pgf@tokc=\toks33
+\pgf@sys@id@count=\count310
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pg
+f.cfg
+File: pgf.cfg 2025-08-29 v3.1.11a (3.1.11a)
+)
+Driver file for pgf: pgfsys-pdftex.def
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pg
+fsys-pdftex.def
+File: pgfsys-pdftex.def 2025-08-29 v3.1.11a (3.1.11a)
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pg
+fsys-common-pdf.def
+File: pgfsys-common-pdf.def 2025-08-29 v3.1.11a (3.1.11a)
+)))
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pg
+fsyssoftpath.code.tex
+File: pgfsyssoftpath.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+\pgfsyssoftpath@smallbuffer@items=\count311
+\pgfsyssoftpath@bigbuffer@items=\count312
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pg
+fsysprotocol.code.tex
+File: pgfsysprotocol.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+))
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/xcolor\xcolor.sty
+Package: xcolor 2024/09/29 v3.02 LaTeX color extensions (UK)
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/graphics-cfg\color.c
+fg
+File: color.cfg 2016/01/02 v1.6 sample color configuration
+)
+Package xcolor Info: Driver file: pdftex.def on input line 274.
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/graphics\mathcolor.l
+tx)
+Package xcolor Info: Model `cmy' substituted by `cmy0' on input line 1349.
+Package xcolor Info: Model `hsb' substituted by `rgb' on input line 1353.
+Package xcolor Info: Model `RGB' extended on input line 1365.
+Package xcolor Info: Model `HTML' substituted by `rgb' on input line 1367.
+Package xcolor Info: Model `Hsb' substituted by `hsb' on input line 1368.
+Package xcolor Info: Model `tHsb' substituted by `hsb' on input line 1369.
+Package xcolor Info: Model `HSB' substituted by `hsb' on input line 1370.
+Package xcolor Info: Model `Gray' substituted by `gray' on input line 1371.
+Package xcolor Info: Model `wave' substituted by `hsb' on input line 1372.
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgf
+core.code.tex
+Package: pgfcore 2025-08-29 v3.1.11a (3.1.11a)
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmath.c
+ode.tex
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathut
+il.code.tex)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathpa
+rser.code.tex
+\pgfmath@dimen=\dimen266
+\pgfmath@count=\count313
+\pgfmath@box=\box60
+\pgfmath@toks=\toks34
+\pgfmath@stack@operand=\toks35
+\pgfmath@stack@operation=\toks36
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfu
+nctions.code.tex)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfu
+nctions.basic.code.tex)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfu
+nctions.trigonometric.code.tex)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfu
+nctions.random.code.tex)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfu
+nctions.comparison.code.tex)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfu
+nctions.base.code.tex)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfu
+nctions.round.code.tex)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfu
+nctions.misc.code.tex)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfu
+nctions.integerarithmetics.code.tex)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathca
+lc.code.tex)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfl
+oat.code.tex
+\c@pgfmathroundto@lastzeros=\count314
+))
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfint.co
+de.tex)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgf
+corepoints.code.tex
+File: pgfcorepoints.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+\pgf@picminx=\dimen267
+\pgf@picmaxx=\dimen268
+\pgf@picminy=\dimen269
+\pgf@picmaxy=\dimen270
+\pgf@pathminx=\dimen271
+\pgf@pathmaxx=\dimen272
+\pgf@pathminy=\dimen273
+\pgf@pathmaxy=\dimen274
+\pgf@xx=\dimen275
+\pgf@xy=\dimen276
+\pgf@yx=\dimen277
+\pgf@yy=\dimen278
+\pgf@zx=\dimen279
+\pgf@zy=\dimen280
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgf
+corepathconstruct.code.tex
+File: pgfcorepathconstruct.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+\pgf@path@lastx=\dimen281
+\pgf@path@lasty=\dimen282
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgf
+corepathusage.code.tex
+File: pgfcorepathusage.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+\pgf@shorten@end@additional=\dimen283
+\pgf@shorten@start@additional=\dimen284
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgf
+corescopes.code.tex
+File: pgfcorescopes.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+\pgfpic=\box61
+\pgf@hbox=\box62
+\pgf@layerbox@main=\box63
+\pgf@picture@serial@count=\count315
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgf
+coregraphicstate.code.tex
+File: pgfcoregraphicstate.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+\pgflinewidth=\dimen285
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgf
+coretransformations.code.tex
+File: pgfcoretransformations.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+\pgf@pt@x=\dimen286
+\pgf@pt@y=\dimen287
+\pgf@pt@temp=\dimen288
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgf
+corequick.code.tex
+File: pgfcorequick.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgf
+coreobjects.code.tex
+File: pgfcoreobjects.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgf
+corepathprocessing.code.tex
+File: pgfcorepathprocessing.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgf
+corearrows.code.tex
+File: pgfcorearrows.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+\pgfarrowsep=\dimen289
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgf
+coreshade.code.tex
+File: pgfcoreshade.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+\pgf@max=\dimen290
+\pgf@sys@shading@range@num=\count316
+\pgf@shadingcount=\count317
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgf
+coreimage.code.tex
+File: pgfcoreimage.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgf
+coreexternal.code.tex
+File: pgfcoreexternal.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+\pgfexternal@startupbox=\box64
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgf
+corelayers.code.tex
+File: pgfcorelayers.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgf
+coretransparency.code.tex
+File: pgfcoretransparency.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgf
+corepatterns.code.tex
+File: pgfcorepatterns.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgf
+corerdf.code.tex
+File: pgfcorerdf.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+)))
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/modules\pgfmod
+uleshapes.code.tex
+File: pgfmoduleshapes.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+\pgfnodeparttextbox=\box65
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/modules\pgfmod
+uleplot.code.tex
+File: pgfmoduleplot.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/pgf/compatibility\pg
+fcomp-version-0-65.sty
+Package: pgfcomp-version-0-65 2025-08-29 v3.1.11a (3.1.11a)
+\pgf@nodesepstart=\dimen291
+\pgf@nodesepend=\dimen292
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/pgf/compatibility\pg
+fcomp-version-1-18.sty
+Package: pgfcomp-version-1-18 2025-08-29 v3.1.11a (3.1.11a)
+))
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/pgf/utilities\pgffor
+.sty
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/pgf/utilities\pgfkey
+s.sty
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfk
+eys.code.tex))
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/pgf/math\pgfmath.sty
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmath.c
+ode.tex))
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgff
+or.code.tex
+Package: pgffor 2025-08-29 v3.1.11a (3.1.11a)
+\pgffor@iter=\dimen293
+\pgffor@skip=\dimen294
+\pgffor@stack=\toks37
+\pgffor@toks=\toks38
+))
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/
+tikz\tikz.code.tex
+Package: tikz 2025-08-29 v3.1.11a (3.1.11a)
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/libraries\pgfl
+ibraryplothandlers.code.tex
+File: pgflibraryplothandlers.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+\pgf@plot@mark@count=\count318
+\pgfplotmarksize=\dimen295
+)
+\tikz@lastx=\dimen296
+\tikz@lasty=\dimen297
+\tikz@lastxsaved=\dimen298
+\tikz@lastysaved=\dimen299
+\tikz@lastmovetox=\dimen300
+\tikz@lastmovetoy=\dimen301
+\tikzleveldistance=\dimen302
+\tikzsiblingdistance=\dimen303
+\tikz@figbox=\box66
+\tikz@figbox@bg=\box67
+\tikz@tempbox=\box68
+\tikz@tempbox@bg=\box69
+\tikztreelevel=\count319
+\tikznumberofchildren=\count320
+\tikznumberofcurrentchild=\count321
+\tikz@fig@count=\count322
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/modules\pgfmod
+ulematrix.code.tex
+File: pgfmodulematrix.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+\pgfmatrixcurrentrow=\count323
+\pgfmatrixcurrentcolumn=\count324
+\pgf@matrix@numberofcolumns=\count325
+)
+\tikz@expandcount=\count326
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/
+tikz/libraries\tikzlibrarytopaths.code.tex
+File: tikzlibrarytopaths.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+)))
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/url\url.sty
+\Urlmuskip=\muskip18
+Package: url 2013/09/16  ver 3.4  Verb mode for urls, etc.
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\hyperref.st
+y
+Package: hyperref 2025-07-12 v7.01o Hypertext links for LaTeX
+ (C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/iftex\iftex.sty
+Package: iftex 2024/12/12 v1.0g TeX engine tests
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/kvsetkeys\kvsetkeys.
+sty
+Package: kvsetkeys 2022-10-05 v1.19 Key value parser (HO)
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/kvdefinekeys\kvdef
+inekeys.sty
+Package: kvdefinekeys 2019-12-19 v1.6 Define keys (HO)
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pdfescape\pdfescap
+e.sty
+Package: pdfescape 2019/12/09 v1.15 Implements pdfTeX's escape features (HO)
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/ltxcmds\ltxcmds.st
+y
+Package: ltxcmds 2023-12-04 v1.26 LaTeX kernel commands for general use (HO)
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pdftexcmds\pdftexc
+mds.sty
+Package: pdftexcmds 2020-06-27 v0.33 Utility functions of pdfTeX for LuaTeX (HO
+)
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/infwarerr\infwarer
+r.sty
+Package: infwarerr 2019/12/03 v1.5 Providing info/warning/error messages (HO)
+)
+Package pdftexcmds Info: \pdf@primitive is available.
+Package pdftexcmds Info: \pdf@ifprimitive is available.
+Package pdftexcmds Info: \pdfdraftmode found.
+))
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/hycolor\hycolor.sty
+Package: hycolor 2020-01-27 v1.10 Color options for hyperref/bookmark (HO)
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\nameref.sty
+Package: nameref 2025-06-21 v2.57 Cross-referencing by name of section
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/refcount\refcount.st
+y
+Package: refcount 2019/12/15 v3.6 Data extraction from label references (HO)
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/gettitlestring\get
+titlestring.sty
+Package: gettitlestring 2026/10/27 v1.6a Cleanup title references (HO)
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/kvoptions\kvoptions.
+sty
+Package: kvoptions 2026-10-27 v3.17 Key value format for package options (HO)
+))
+\c@section@level=\count327
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/etoolbox\etoolbox.st
+y
+Package: etoolbox 2025/10/02 v2.5m e-TeX tools for LaTeX (JAW)
+\etb@tempcnta=\count328
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/stringenc\stringen
+c.sty
+Package: stringenc 2019/11/29 v1.12 Convert strings between diff. encodings (HO
+)
+)
+\@linkdim=\dimen304
+\Hy@linkcounter=\count329
+\Hy@pagecounter=\count330
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\pd1enc.def
+File: pd1enc.def 2025-07-12 v7.01o Hyperref: PDFDocEncoding definition (HO)
+Now handling font encoding PD1 ...
+... no UTF-8 mapping file for font encoding PD1
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/intcalc\intcalc.st
+y
+Package: intcalc 2019/12/15 v1.3 Expandable calculations with integers (HO)
+)
+\Hy@SavedSpaceFactor=\count331
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\puenc.def
+File: puenc.def 2025-07-12 v7.01o Hyperref: PDF Unicode definition (HO)
+Now handling font encoding PU ...
+... no UTF-8 mapping file for font encoding PU
+)
+Package hyperref Info: Hyper figures OFF on input line 4195.
+Package hyperref Info: Link nesting OFF on input line 4200.
+Package hyperref Info: Hyper index ON on input line 4203.
+Package hyperref Info: Plain pages OFF on input line 4210.
+Package hyperref Info: Backreferencing OFF on input line 4215.
+Package hyperref Info: Implicit mode ON; LaTeX internals redefined.
+Package hyperref Info: Bookmarks ON on input line 4462.
+\c@Hy@tempcnt=\count332
+LaTeX Info: Redefining \url on input line 4801.
+\XeTeXLinkMargin=\dimen305
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/bitset\bitset.sty
+Package: bitset 2019/12/09 v1.3 Handle bit-vector datatype (HO)
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/bigintcalc\bigintc
+alc.sty
+Package: bigintcalc 2019/12/15 v1.5 Expandable calculations on big integers (HO
+)
+))
+\Fld@menulength=\count333
+\Field@Width=\dimen306
+\Fld@charsize=\dimen307
+Package hyperref Info: Hyper figures OFF on input line 6078.
+Package hyperref Info: Link nesting OFF on input line 6083.
+Package hyperref Info: Hyper index ON on input line 6086.
+Package hyperref Info: backreferencing OFF on input line 6093.
+Package hyperref Info: Link coloring OFF on input line 6098.
+Package hyperref Info: Link coloring with OCG OFF on input line 6103.
+Package hyperref Info: PDF/A mode OFF on input line 6108.
+\Hy@abspage=\count334
+\c@Item=\count335
+\c@Hfootnote=\count336
+)
+Package hyperref Info: Driver (autodetected): hpdftex.
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\hpdftex.def
+File: hpdftex.def 2025-07-12 v7.01o Hyperref driver for pdfTeX
+\Fld@listcount=\count337
+\c@bookmark@seq@number=\count338
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/rerunfilecheck\rerun
+filecheck.sty
+Package: rerunfilecheck 2025-06-21 v1.11 Rerun checks for auxiliary files (HO)
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/uniquecounter\uniq
+uecounter.sty
+Package: uniquecounter 2019/12/15 v1.4 Provide unlimited unique counter (HO)
+)
+Package uniquecounter Info: New unique counter `rerunfilecheck' on input line 2
+84.
+)
+\Hy@SectionHShift=\skip57
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/libraries\pgfl
+ibraryarrows.meta.code.tex
+File: pgflibraryarrows.meta.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+\pgfarrowinset=\dimen308
+\pgfarrowlength=\dimen309
+\pgfarrowwidth=\dimen310
+\pgfarrowlinewidth=\dimen311
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/
+tikz/libraries\tikzlibrarypositioning.code.tex
+File: tikzlibrarypositioning.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/
+tikz/libraries\tikzlibraryshapes.geometric.code.tex
+File: tikzlibraryshapes.geometric.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/libraries/shap
+es\pgflibraryshapes.geometric.code.tex
+File: pgflibraryshapes.geometric.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+))
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/
+tikz/libraries\tikzlibraryfit.code.tex
+File: tikzlibraryfit.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/
+tikz/libraries\tikzlibrarybackgrounds.code.tex
+File: tikzlibrarybackgrounds.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+\pgf@layerbox@background=\box70
+\pgf@layerboxsaved@background=\box71
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/
+tikz/libraries\tikzlibrarycalc.code.tex
+File: tikzlibrarycalc.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/l3backend\l3backend-
+pdftex.def
+File: l3backend-pdftex.def 2025-10-09 L3 backend support: PDF output (pdfTeX)
+\l__color_backend_stack_int=\count339
+) (main.aux)
+\openout1 = `main.aux'.
+
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 18.
+LaTeX Font Info:    ... okay on input line 18.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 18.
+LaTeX Font Info:    ... okay on input line 18.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 18.
+LaTeX Font Info:    ... okay on input line 18.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 18.
+LaTeX Font Info:    ... okay on input line 18.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 18.
+LaTeX Font Info:    ... okay on input line 18.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 18.
+LaTeX Font Info:    ... okay on input line 18.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 18.
+LaTeX Font Info:    ... okay on input line 18.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 18.
+LaTeX Font Info:    ... okay on input line 18.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 18.
+LaTeX Font Info:    ... okay on input line 18.
+
+-- Lines per column: 56 (exact).
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/context/base/mkii\supp-pdf
+.mkii
+[Loading MPS to PDF converter (version 2006.09.02).]
+\scratchcounter=\count340
+\scratchdimen=\dimen312
+\scratchbox=\box72
+\nofMPsegments=\count341
+\nofMParguments=\count342
+\everyMPshowfont=\toks39
+\MPscratchCnt=\count343
+\MPscratchDim=\dimen313
+\MPnumerator=\count344
+\makeMPintoPDFobject=\count345
+\everyMPtoPDFconversion=\toks40
+)
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/epstopdf-pkg\epstopd
+f-base.sty
+Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
+Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
+85.
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/00miktex\epstopdf-sy
+s.cfg
+File: epstopdf-sys.cfg 2021/03/18 v2.0 Configuration of epstopdf for MiKTeX
+))
+Package hyperref Info: Link coloring OFF on input line 18.
+ (main.out) (main.out)
+\@outlinefile=\write4
+\openout4 = `main.out'.
+
+LaTeX Font Info:    Trying to load font information for T1+pcr on input line 29
+.
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\t1pcr.fd
+File: t1pcr.fd 2001/06/04 font definitions for T1/pcr.
+)
+LaTeX Font Info:    Trying to load font information for U+msa on input line 41.
+
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\umsa.fd
+File: umsa.fd 2013/01/14 v3.01 AMS symbols A
+)
+LaTeX Font Info:    Trying to load font information for U+msb on input line 41.
+
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\umsb.fd
+File: umsb.fd 2013/01/14 v3.01 AMS symbols B
+)
+Underfull \hbox (badness 10000) in paragraph at lines 42--43
+[]\T1/ptm/m/n/10 Race-free reg-is-tra-tion us-ing \T1/pcr/m/n/10 SELECT ... FOR
+
+ []
+
+
+Underfull \hbox (badness 2990) in paragraph at lines 61--61
+[]|\T1/ptm/m/n/8 Manual count; over-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 61--62
+[]|\T1/ptm/m/n/8 SQL \T1/pcr/m/n/8 FOR UPDATE \T1/ptm/m/n/8 +
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 62--63
+[]|\T1/ptm/m/n/8 Built-in JSONB form
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 63--63
+[]|\T1/ptm/m/n/8 Manual
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 63--64
+[]|\T1/ptm/m/n/8 Razorpay +
+ []
+
+
+Underfull \hbox (badness 1810) in paragraph at lines 64--65
+[]|\T1/ptm/m/n/8 Policy snap-shots + Re-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 65--65
+[]|\T1/ptm/m/n/8 Paper/reusable QR
+ []
+
+(figures/fig_architecture.tex)
+Underfull \hbox (badness 10000) in paragraph at lines 77--78
+[]\T1/ptm/m/n/10 Public dis-cov-ery pages (\T1/pcr/m/n/10 /events\T1/ptm/m/n/10
+ , \T1/pcr/m/n/10 /clubs\T1/ptm/m/n/10 ) use
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 77--78
+\T1/ptm/m/n/10 with tagged in-val-i-da-tion (\T1/pcr/m/n/10 updateTag('events')
+\T1/ptm/m/n/10 ,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 77--78
+\T1/pcr/m/n/10 updateTag('clubs')\T1/ptm/m/n/10 ) so dead-line and seat-count
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 77--78
+\T1/pcr/m/n/10 /club/*\T1/ptm/m/n/10 , \T1/pcr/m/n/10 /participant/*\T1/ptm/m/n
+/10 , \T1/pcr/m/n/10 /dashboard/*\T1/ptm/m/n/10 ,
+ []
+
+
+Underfull \hbox (badness 3884) in paragraph at lines 77--78
+\T1/ptm/m/n/10 caches Supabase JWKS for 24h and val-i-dates JWTs
+ []
+
+
+Underfull \hbox (badness 7704) in paragraph at lines 77--78
+\T1/ptm/m/n/10 by au-thor-i-ta-tive \T1/pcr/m/n/10 profiles.role \T1/ptm/m/n/10
+ (cached 60s) and
+ []
+
+
+Underfull \hbox (badness 2626) in paragraph at lines 77--78
+\T1/ptm/m/n/10 en-forc-ing \T1/pcr/m/n/10 must_change_password\T1/ptm/m/n/10 . 
+To pre-vent lo-cal
+ []
+
+[1{C:/Users/PRATHVIK/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}{C:/Users
+/PRATHVIK/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/base/8r.enc}
+
+
+]
+Underfull \hbox (badness 1888) in paragraph at lines 80--81
+[]\T1/ptm/m/n/10 Authorization seg-re-gates Par-tic-i-pants, Club Or-ga-niz-ers
+,
+ []
+
+
+Underfull \hbox (badness 5637) in paragraph at lines 80--81
+\T1/ptm/m/n/10 and Ad-min-is-tra-tors across UI routes, Server Ac-tions,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 80--81
+\T1/ptm/m/n/10 and Postgre-SQL helper func-tions (\T1/pcr/m/n/10 is_admin\T1/pt
+m/m/n/10 ,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 80--81
+\T1/pcr/m/n/10 is_org_member\T1/ptm/m/n/10 ) [[]13[]], as sum-ma-rized in Fig. 
+[]2[].
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 80--81
+\T1/ptm/m/n/10 Ad-min-is-tra-tors pro-vi-sion clubs, gen-er-ate 16-character
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 80--81
+\T1/ptm/m/n/10 delete clubs, and in-spect \T1/pcr/m/n/10 admin_audit_logs\T1/pt
+m/m/n/10 ,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 80--81
+\T1/ptm/m/n/10 while UI redi-rects (\T1/pcr/m/n/10 /admin/settlements $\OMS/cms
+y/m/n/10 !$
+ []
+
+
+Underfull \hbox (badness 6001) in paragraph at lines 80--81
+\T1/pcr/m/n/10 /admin/dashboard\T1/ptm/m/n/10 ) and server-action guards block
+ []
+
+(figures/fig_roles.tex
+LaTeX Font Info:    Trying to load font information for TS1+ptm on input line 5
+9.
+
+(C:\Users\PRATHVIK\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\ts1ptm.fd
+File: ts1ptm.fd 2001/06/04 font definitions for TS1/ptm.
+))
+Underfull \hbox (badness 7522) in paragraph at lines 84--85
+[]\T1/ptm/m/n/10 State per-sists across eight SQL mi-gra-tions (\T1/pcr/m/n/10 
+001\T1/ptm/m/n/10 --
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 84--85
+\T1/pcr/m/n/10 008\T1/ptm/m/n/10 ; Fig. []3[]) span-ning \T1/pcr/m/n/10 auth.us
+ers\T1/ptm/m/n/10 , \T1/pcr/m/n/10 profiles
+ []
+
+
+Underfull \hbox (badness 5637) in paragraph at lines 84--85
+\T1/ptm/m/n/10 (with in-sti-tu-tional USN val-i-da-tion), \T1/pcr/m/n/10 organi
+zations\T1/ptm/m/n/10 ,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 84--85
+\T1/pcr/m/n/10 event_checkins\T1/ptm/m/n/10 , \T1/pcr/m/n/10 payments\T1/ptm/m/
+n/10 , \T1/pcr/m/n/10 refunds\T1/ptm/m/n/10 ,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 84--85
+\T1/pcr/m/n/10 certificates\T1/ptm/m/n/10 , \T1/pcr/m/n/10 club_upi_details\T1/
+ptm/m/n/10 , and
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 84--85
+\T1/pcr/m/n/10 admin_audit_logs\T1/ptm/m/n/10 . (Mi-gra-tion \T1/pcr/m/n/10 006
+ \T1/ptm/m/n/10 de-fines
+ []
+
+
+Underfull \hbox (badness 5924) in paragraph at lines 84--85
+\T1/pcr/m/n/10 club_settlements\T1/ptm/m/n/10 , un-used since pro-duc-tion trac
+ks
+ []
+
+
+Underfull \hbox (badness 2050) in paragraph at lines 84--85
+\T1/ptm/m/n/10 event dis-cov-ery, gate hash lookup, and FIFO wait-lists,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 84--85
+\T1/ptm/m/n/10 sup-ports grace-ful comment-marker (\T1/pcr/m/n/10 <!--cc_*-->\T
+1/ptm/m/n/10 ) and
+ []
+
+
+Underfull \vbox (badness 1231) has occurred while \output is active []
+
+ [2]
+(figures/fig_er_diagram.tex)
+Underfull \hbox (badness 10000) in paragraph at lines 91--92
+[]\T1/ptm/m/n/10 Organizers de-fine dy-namic schemas
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 91--92
+\T1/ptm/m/n/10 (\T1/pcr/m/n/10 events.custom_questions\T1/ptm/m/n/10 ) ren-dere
+d in
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 91--92
+\T1/pcr/m/n/10 CustomQuestionsModal\T1/ptm/m/n/10 , con-fig-ure crop-ping ra-ti
+os
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 91--92
+\T1/ptm/m/n/10 (\T1/pcr/m/n/10 1:1 \T1/ptm/m/n/10 cir-cu-lar avatars; \T1/pcr/m
+/n/10 free\T1/ptm/m/n/10 , \T1/pcr/m/n/10 1:1\T1/ptm/m/n/10 , \T1/pcr/m/n/10 16
+:9\T1/ptm/m/n/10 , \T1/pcr/m/n/10 4:3\T1/ptm/m/n/10 ,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 91--92
+\T1/pcr/m/n/10 3:4 \T1/ptm/m/n/10 ban-ners) in \T1/pcr/m/n/10 ImageCropModal \T
+1/ptm/m/n/10 backed by
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 91--92
+\T1/pcr/m/n/10 persistUploadedImage\T1/ptm/m/n/10 , and store NPCI-validated
+ []
+
+
+Underfull \hbox (badness 5667) in paragraph at lines 91--92
+\T1/ptm/m/n/10 re-ceiv-ing VPAs in \T1/pcr/m/n/10 club_upi_details\T1/ptm/m/n/1
+0 . Reg-is-tra-tion
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 91--92
+\T1/ptm/m/n/10 cut-offs rely strictly on \T1/pcr/m/n/10 registration_deadline
+ []
+
+
+Underfull \hbox (badness 6316) in paragraph at lines 91--92
+\T1/ptm/m/n/10 (falling back to \T1/pcr/m/n/10 starts_at \T1/ptm/m/n/10 only wh
+en \T1/pcr/m/n/10 NULL \T1/ptm/m/n/10 via
+ []
+
+
+Underfull \hbox (badness 2393) in paragraph at lines 93--94
+\T1/pcr/m/n/10 register_for_event \T1/ptm/m/n/10 ac-quires a row-level lock via
+
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 97--99
+\T1/ptm/m/n/10 Overflow en-tries queue into $\OML/cmm/m/it/10 W[]\OT1/cmr/m/n/1
+0 (\OML/cmm/m/it/10 t\OT1/cmr/m/n/10 )$ \T1/ptm/m/n/10 and pro-mote
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 97--99
+[] [][] []\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 w\OT1/cmr/m/n/10 )$ \T1/ptm/m/n/10 
+au-to-mat-i-cally upon
+ []
+
+(figures/fig_registration.tex)
+Underfull \hbox (badness 10000) in paragraph at lines 107--109
+\T1/ptm/m/n/10 val-i-dates ca-pac-ity, con-verts INR to in-te-ger paise,
+ []
+
+
+Underfull \hbox (badness 5939) in paragraph at lines 107--109
+\T1/ptm/m/n/10 cre-ates a Razor-pay or-der (\T1/pcr/m/n/10 POST /v1/orders\T1/p
+tm/m/n/10 ), and
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 107--109
+\T1/ptm/m/n/10 writes a non-seat-holding pend-ing row (\T1/pcr/m/n/10 status =
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 107--109
+\T1/pcr/m/n/10 'cancelled'\T1/ptm/m/n/10 , \T1/pcr/m/n/10 payment_status = 'pen
+ding'\T1/ptm/m/n/10 ,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 107--109
+\T1/pcr/m/n/10 pending_pay_...\T1/ptm/m/n/10 ) in \T1/pcr/m/n/10 registrations 
+\T1/ptm/m/n/10 and
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 107--109
+\T1/pcr/m/n/10 payments \T1/ptm/m/n/10 (Fig. []5[]). Un-der \T1/pcr/m/n/10 rzp_
+test_* \T1/ptm/m/n/10 keys,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 107--109
+\T1/pcr/m/n/10 RegisterButton.tsx \T1/ptm/m/n/10 con-fig-ures test Net-bank-ing
+,
+ []
+
+(figures/fig_payment.tex)
+Underfull \hbox (badness 1789) in paragraph at lines 112--113
+[]\T1/ptm/m/n/10 Upon check-out com-ple-tion, \T1/pcr/m/n/10 verifyPaymentActio
+n
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 120--122
+[]\T1/ptm/m/n/10 Every con-firmed reg-is-tra-tion stores an im-mutable
+ []
+
+
+Underfull \hbox (badness 2111) in paragraph at lines 120--122
+\T1/pcr/m/n/10 time_based\T1/ptm/m/n/10 , or \T1/pcr/m/n/10 no_refund \T1/ptm/m
+/n/10 rules (Ta-ble []II[]). Given
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 136--139
+\T1/ptm/m/n/10 Upon con-fir-ma-tion, \T1/pcr/m/n/10 cancel-Registration-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 136--139
+\T1/pcr/m/n/10 With-RefundAction \T1/ptm/m/n/10 trig-gers Razor-pay \T1/pcr/m/n
+/10 POST
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 136--139
+\T1/pcr/m/n/10 /v1/payments/:id/refund \T1/ptm/m/n/10 (capped at $\OML/cmm/m/it
+/10 A[]$\T1/ptm/m/n/10 ),
+ []
+
+
+Underfull \hbox (badness 1496) in paragraph at lines 136--139
+\T1/ptm/m/n/10 maps gate-way re-sponses strictly to \T1/pcr/m/n/10 'successful'
+ \T1/ptm/m/n/10 or
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 136--139
+\T1/ptm/m/n/10 (\T1/pcr/m/n/10 cancel-Event-With-Full-RefundsAction\T1/ptm/m/n/
+10 ), syncs
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 136--139
+\T1/pcr/m/n/10 refund.processed\T1/ptm/m/n/10 /\T1/pcr/m/n/10 refund.failed \T1
+/ptm/m/n/10 web-hooks,
+ []
+
+(figures/fig_refund.tex)
+Underfull \hbox (badness 10000) in paragraph at lines 159--160
+[]\T1/ptm/m/n/10 Passes (\T1/pcr/m/n/10 /tickets/[registrationId]\T1/ptm/m/n/10
+ ) ren-der
+ []
+
+
+Underfull \hbox (badness 1622) in paragraph at lines 159--160
+\T1/ptm/m/n/10 QR ma-tri-ces via \T1/pcr/m/n/10 qrcode \T1/ptm/m/n/10 only for 
+ac-tive, paid (when
+ []
+
+
+Underfull \hbox (badness 4505) in paragraph at lines 159--160
+\T1/pcr/m/n/10 /api/check-in \T1/ptm/m/n/10 (\T1/pcr/m/n/10 processTicketChecki
+nAction\T1/ptm/m/n/10 ),
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 159--160
+\T1/ptm/m/n/10 en-forc-ing six se-quen-tial guards (role, event ac-tive,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 159--160
+\T1/ptm/m/n/10 same-event ID, non-cancelled, non-waitlisted, paid)
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 159--160
+\T1/ptm/m/n/10 be-fore RPC \T1/pcr/m/n/10 validate_and_checkin_ticket
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 159--160
+\T1/ptm/m/n/10 in-serts into \T1/pcr/m/n/10 event_checkins \T1/ptm/m/n/10 un-de
+r
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 159--160
+\T1/pcr/m/n/10 UNIQUE(registration_id)\T1/ptm/m/n/10 ---rejecting du-pli-cates
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 161--162
+[]\T1/ptm/m/n/10 Verified at-ten-dees un-lock \T1/pcr/m/n/10 /api/certificates/
+
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 161--162
+\T1/ptm/m/n/10 au-tho-riza-tion and \T1/pcr/m/n/10 Cache-Control: private,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 161--162
+\T1/pcr/m/n/10 no-store\T1/ptm/m/n/10 ), gen-er-at-ing cre-den-tial \T1/pcr/m/n
+/10 CC-CERT-2026-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 161--162
+\T1/pcr/m/n/10 <SLUG4>-<REG8>\T1/ptm/m/n/10 , up-sert-ing \T1/pcr/m/n/10 certif
+icates\T1/ptm/m/n/10 , and
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 161--162
+\T1/ptm/m/n/10 points to \T1/pcr/m/n/10 /verify/[code] \T1/ptm/m/n/10 us-ing th
+e live ori-gin.
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 161--162
+\T1/ptm/m/n/10 Mean-while, \T1/pcr/m/n/10 /dashboard/analytics \T1/ptm/m/n/10 c
+om-putes
+ []
+
+
+Underfull \hbox (badness 2012) in paragraph at lines 161--162
+\T1/ptm/m/n/10 club-scoped re-ceipts, re-funds, net rev-enue, and turnout;
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 161--162
+\T1/pcr/m/n/10 /api/events/[eventId]/export \T1/ptm/m/n/10 ap-plies OWASP
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 161--162
+\T1/ptm/m/n/10 CSV for-mula neu-tral-iza-tion (\T1/pcr/m/n/10 /^[=+-\t\r@]/\T1/
+ptm/m/n/10 ); and
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 161--162
+\T1/pcr/m/n/10 /api/cron/reminders \T1/ptm/m/n/10 dis-patches idem-po-tent 24h
+ []
+
+[3] (figures/fig_checkin_cert.tex)
+Underfull \hbox (badness 10000) in paragraph at lines 166--167
+[]\T1/ptm/m/n/10 All static anal-y-sis, unit/integration suites, and
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 166--167
+\T1/ptm/m/n/10 pro-duc-tion build checks ran cleanly af-ter fi-nal
+ []
+
+
+Underfull \hbox (badness 7907) in paragraph at lines 166--167
+\T1/ptm/m/n/10 code ed-its (Ta-ble []III[]). Across the 60 Vitest tests,
+ []
+
+
+Underfull \hbox (badness 2529) in paragraph at lines 166--167
+\T1/pcr/m/n/10 core.test.ts \T1/ptm/m/n/10 (13) ver-i-fies CSPRNG en-tropy, SHA
+-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 166--167
+\T1/ptm/m/n/10 256 de-ter-min-ism, Zod schemas, and QR pars-ing;
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 166--167
+\T1/pcr/m/n/10 cancellations-refunds-settlements.test.ts
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 166--167
+\T1/ptm/m/n/10 (20) cov-ers re-fund math, NPCI VPA
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 166--167
+\T1/ptm/m/n/10 checks, and ad-min fi-nan-cial iso-la-tion; and
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 166--167
+\T1/pcr/m/n/10 qa-security-payments-checkin.test.ts \T1/ptm/m/n/10 (11)
+ []
+
+
+Underfull \hbox (badness 7203) in paragraph at lines 166--167
+\T1/ptm/m/n/10 ex-er-cises cross-club mu-ta-tion blocks, pay-ment by-pass
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 176--176
+[]|\T1/pcr/m/n/8 npx tsc
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 177--177
+[]|\T1/pcr/m/n/8 npx vitest
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 178--178
+[]|\T1/pcr/m/n/8 npx next
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 178--178
+\T1/pcr/m/n/8 build
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 193--193
+[]|\T1/ptm/m/n/8 0 over-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 194--194
+[]|\T1/pcr/m/n/8 /v1/orders \T1/ptm/m/n/8 &
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 194--194
+[]|$\OML/cmm/m/it/8 <$
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 195--195
+[]|\T1/ptm/m/n/8 Capture to
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 195--195
+\T1/pcr/m/n/8 /api/webhooks/
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 195--195
+[]|$\OML/cmm/m/it/8 <$
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 196--196
+[]|\T1/ptm/m/n/8 100%
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 197--197
+[]|\T1/pcr/m/n/8 jsQR \T1/ptm/m/n/8 to
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 197--197
+\T1/pcr/m/n/8 /api/check-in
+ []
+
+
+Underfull \hbox (badness 1817) in paragraph at lines 198--198
+[]|\T1/ptm/m/n/8 Brooke 10-item sur-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 198--198
+[]|$\OMS/cmsy/m/n/8 ^^U
+ []
+
+[4] (main.bbl
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [5]
+Underfull \hbox (badness 5217) in paragraph at lines 100--102
+[]\T1/ptm/m/n/8 OWASP Foun-da-tion, ``CSV in-jec-tion (for-mula in-jec-tion) at
+-tack
+ []
+
+)
+
+** Conference Paper **
+Before submitting the final camera ready copy, remember to:
+
+ 1. Manually equalize the lengths of two columns on the last page
+ of your paper;
+
+ 2. Ensure that any PostScript and/or PDF output post-processing
+ uses only Type 1 fonts and that every step in the generation
+ process uses the appropriate paper size.
+
+[6] (main.aux)
+ ***********
+LaTeX2e <2025-11-01>
+L3 programming layer <2025-12-24>
+ ***********
+Package rerunfilecheck Info: File `main.out' has not changed.
+(rerunfilecheck)             Checksum: 3CBA3D34BA29B725CBF2AA2B9FC5E840;3315.
+ ) 
+Here is how much of TeX's memory you used:
+ 23366 strings out of 467871
+ 442383 string characters out of 5416923
+ 909453 words of memory out of 5000000
+ 51768 multiletter control sequences out of 15000+600000
+ 755127 words of font info for 182 fonts, out of 8000000 for 9000
+ 1148 hyphenation exceptions out of 8191
+ 84i,18n,104p,1496b,972s stack positions out of 10000i,1000n,20000p,200000b,200000s
+<C:/Users/PRATHVIK/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/
+cm/cmex10.pfb><C:/Users/PRATHVIK/AppData/Local/Programs/MiKTeX/fonts/type1/publ
+ic/amsfonts/cmextra/cmex9.pfb><C:/Users/PRATHVIK/AppData/Local/Programs/MiKTeX/
+fonts/type1/public/amsfonts/cm/cmmi10.pfb><C:/Users/PRATHVIK/AppData/Local/Prog
+rams/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi5.pfb><C:/Users/PRATHVIK/AppData
+/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi6.pfb><C:/Users/PRATH
+VIK/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi7.pfb><C:/
+Users/PRATHVIK/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmm
+i8.pfb><C:/Users/PRATHVIK/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsf
+onts/cm/cmmi9.pfb><C:/Users/PRATHVIK/AppData/Local/Programs/MiKTeX/fonts/type1/
+public/amsfonts/cm/cmr10.pfb><C:/Users/PRATHVIK/AppData/Local/Programs/MiKTeX/f
+onts/type1/public/amsfonts/cm/cmr6.pfb><C:/Users/PRATHVIK/AppData/Local/Program
+s/MiKTeX/fonts/type1/public/amsfonts/cm/cmr7.pfb><C:/Users/PRATHVIK/AppData/Loc
+al/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/Users/PRATHVIK/A
+ppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr9.pfb><C:/Users/
+PRATHVIK/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.pf
+b><C:/Users/PRATHVIK/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/
+cm/cmsy7.pfb><C:/Users/PRATHVIK/AppData/Local/Programs/MiKTeX/fonts/type1/publi
+c/amsfonts/cm/cmsy8.pfb><C:/Users/PRATHVIK/AppData/Local/Programs/MiKTeX/fonts/
+type1/public/amsfonts/cm/cmsy9.pfb><C:/Users/PRATHVIK/AppData/Local/Programs/Mi
+KTeX/fonts/type1/public/amsfonts/symbols/msbm10.pfb><C:/Users/PRATHVIK/AppData/
+Local/Programs/MiKTeX/fonts/type1/urw/courier/ucrb8a.pfb><C:/Users/PRATHVIK/App
+Data/Local/Programs/MiKTeX/fonts/type1/urw/courier/ucrr8a.pfb><C:/Users/PRATHVI
+K/AppData/Local/Programs/MiKTeX/fonts/type1/urw/times/utmb8a.pfb><C:/Users/PRAT
+HVIK/AppData/Local/Programs/MiKTeX/fonts/type1/urw/times/utmbi8a.pfb><C:/Users/
+PRATHVIK/AppData/Local/Programs/MiKTeX/fonts/type1/urw/times/utmr8a.pfb><C:/Use
+rs/PRATHVIK/AppData/Local/Programs/MiKTeX/fonts/type1/urw/times/utmri8a.pfb>
+Output written on main.pdf (6 pages, 349291 bytes).
+PDF statistics:
+ 294 PDF objects out of 1000 (max. 8388607)
+ 50 named destinations out of 1000 (max. 500000)
+ 117 words of extra memory for PDF output out of 10000 (max. 10000000)
+

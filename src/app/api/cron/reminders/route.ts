@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { getFastServerUser } from '@/lib/supabase/auth-fast';
 import { sendEventReminderEmail } from '@/lib/email';
 import { formatDate } from '@/lib/utils';
+import { resolveSiteUrl } from '@/lib/serverUrl';
 
 export async function GET(request: NextRequest) {
   return handleReminders(request);
@@ -103,7 +104,7 @@ async function handleReminders(request: NextRequest) {
       console.warn('Could not list users for email mapping:', e);
     }
 
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+    const siteUrl = await resolveSiteUrl(url.origin);
     let totalSent = 0;
     const dispatchedDetails: any[] = [];
 

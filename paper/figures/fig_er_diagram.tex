@@ -1,0 +1,129 @@
+% Figure 7: PostgreSQL Relational Database Entity-Relationship Diagram (Two-Column Wide)
+\begin{figure*}[!t]
+\centering
+\resizebox{0.9\textwidth}{!}{%
+\begin{tikzpicture}[
+  entity/.style={rectangle, draw=black!80, rounded corners=2pt, fill=white, font=\scriptsize, inner sep=2.5pt, line width=0.6pt},
+  rel/.style={->, >=Latex, line width=0.6pt, draw=black!75}
+]
+
+% Left Column
+\node[entity] (authusers) {\begin{tabular}{@{}l@{}}
+\textbf{auth.users} (Supabase Auth)\\\hline
+\underline{id}: UUID (PK)\\
+email, encrypted\_password\\
+raw\_user\_meta\_data
+\end{tabular}};
+
+\node[entity, below=0.4cm of authusers] (profiles) {\begin{tabular}{@{}l@{}}
+\textbf{profiles}\\\hline
+\underline{id}: UUID (PK, FK)\\
+full\_name, email, usn\\
+role (\texttt{participant} / \texttt{club} / \texttt{admin})
+\end{tabular}};
+
+\node[entity, below=0.4cm of profiles] (audit) {\begin{tabular}{@{}l@{}}
+\textbf{admin\_audit\_logs}\\\hline
+\underline{id}: UUID (PK)\\
+admin\_id (FK), action\\
+target\_type, target\_id, metadata
+\end{tabular}};
+
+% Center-Left Column
+\node[entity, right=1.0cm of authusers] (orgs) {\begin{tabular}{@{}l@{}}
+\textbf{organizations}\\\hline
+\underline{id}: UUID (PK)\\
+name, slug (UQ), status\\
+official\_email, profile\_photo\_url\\
+short\_description, about\_us\\
+created\_by (FK), deleted\_at
+\end{tabular}};
+
+\node[entity, right=1.0cm of profiles] (orgmem) {\begin{tabular}{@{}l@{}}
+\textbf{organization\_members}\\\hline
+\underline{organization\_id, user\_id} (PK)\\
+role (\texttt{owner} / \texttt{admin} / \texttt{organizer})\\
+status (\texttt{active} / \texttt{suspended})
+\end{tabular}};
+
+\node[entity, below=0.4cm of orgmem] (upi) {\begin{tabular}{@{}l@{}}
+\textbf{club\_upi\_details}\\\hline
+\underline{id}: UUID (PK)\\
+organization\_id (FK), upi\_id\\
+account\_holder\_name, status\\
+submitted\_by, verified\_by (FK)
+\end{tabular}};
+
+% Center-Right Column
+\node[entity, right=1.1cm of orgs] (events) {\begin{tabular}{@{}l@{}}
+\textbf{events}\\\hline
+\underline{id}: UUID (PK)\\
+organization\_id (FK), created\_by (FK)\\
+title, slug, category, venue, status\\
+starts\_at, ends\_at, registration\_deadline\\
+capacity, is\_paid, price, waitlist\_enabled\\
+custom\_questions, refund\_policy\_*
+\end{tabular}};
+
+\node[entity, below=0.4cm of events] (regs) {\begin{tabular}{@{}l@{}}
+\textbf{registrations}\\\hline
+\underline{id}: UUID (PK)\\
+event\_id (FK), user\_id (FK), \textit{UQ(event,user)}\\
+ticket\_token\_hash (UQ), status, custom\_responses\\
+payment\_status, amount\_paid, order\_id, payment\_id\\
+refund\_status, refund\_amount, refund\_id\\
+refund\_policy\_snapshot, reminder\_sent\_at
+\end{tabular}};
+
+% Right Column
+\node[entity, right=1.0cm of events] (payments) {\begin{tabular}{@{}l@{}}
+\textbf{payments}\\\hline
+\underline{id}: UUID (PK)\\
+registration\_id (FK), event\_id (FK)\\
+user\_id (FK), order\_id, payment\_id\\
+signature, amount, status, receipt
+\end{tabular}};
+
+\node[entity, below=0.32cm of payments] (refunds) {\begin{tabular}{@{}l@{}}
+\textbf{refunds}\\\hline
+\underline{id}: UUID (PK)\\
+registration\_id (FK), event\_id (FK)\\
+user\_id (FK), refund\_id, payment\_id\\
+amount, status, reason, error\_message
+\end{tabular}};
+
+\node[entity, below=0.32cm of refunds] (checkins) {\begin{tabular}{@{}l@{}}
+\textbf{event\_checkins}\\\hline
+\underline{id}: UUID (PK)\\
+registration\_id (UQ, FK)\\
+checked\_in\_by (FK), gate\_name\\
+checked\_in\_at
+\end{tabular}};
+
+\node[entity, below=0.32cm of checkins] (certs) {\begin{tabular}{@{}l@{}}
+\textbf{certificates}\\\hline
+\underline{id}: UUID (PK)\\
+registration\_id (UQ, FK), event\_id (FK)\\
+user\_id (FK), certificate\_code (UQ)\\
+issued\_at, metadata
+\end{tabular}};
+
+% Foreign Key Arrows
+\draw[rel] (profiles.north) -- node[right, font=\tiny] {1:1} (authusers.south);
+\draw[rel] (audit.north) -- (profiles.south);
+\draw[rel] (orgmem.north) -- node[right, font=\tiny] {N:1} (orgs.south);
+\draw[rel] (orgmem.west) -- (profiles.east);
+\draw[rel] (upi.west) -| ([xshift=-0.25cm]orgmem.west) |- (orgs.south west);
+\draw[rel] (events.west) -- node[above, font=\tiny] {N:1} (orgs.east);
+\draw[rel] (regs.north) -- node[right, font=\tiny] {N:1} (events.south);
+\draw[rel] (regs.west) -| ([xshift=0.35cm]profiles.east) -- (profiles.east);
+\draw[rel] (payments.west) -- ++(-0.35,0) |- (regs.north east);
+\draw[rel] (refunds.west) -- ++(-0.5,0) |- (regs.east);
+\draw[rel] (checkins.west) -- ++(-0.4,0) |- node[above, pos=0.75, font=\tiny] {1:0..1} (regs.south east);
+\draw[rel] (certs.west) -- ++(-0.6,0) |- (regs.south);
+
+\end{tikzpicture}%
+}
+\caption{PostgreSQL relational schema of CampusConnect across migrations \texttt{001}--\texttt{008} illustrating primary/foreign keys, uniqueness constraints, and Row Level Security protected tables.}
+\label{fig:er_diagram}
+\end{figure*}

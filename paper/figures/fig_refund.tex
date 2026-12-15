@@ -1,0 +1,37 @@
+% Figure 5: Policy-Driven Cancellation & Automated Refund Workflow
+\begin{figure}[!t]
+\centering
+\resizebox{0.92\columnwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.32cm and 0.5cm,
+  proc/.style={rectangle, draw=black!75, rounded corners=3pt, fill=white, align=center, font=\scriptsize, text width=4.8cm, minimum height=0.6cm, inner sep=4pt, line width=0.55pt},
+  dec/.style={diamond, aspect=2.6, draw=black!75, fill=orange!6, align=center, font=\scriptsize, inner sep=1.5pt, line width=0.55pt},
+  term/.style={rectangle, draw=black!80, rounded corners=8pt, fill=teal!8, align=center, font=\scriptsize\bfseries, minimum height=0.58cm, inner sep=5pt, line width=0.6pt},
+  arr/.style={->, >=Latex, line width=0.6pt, draw=black!80}
+]
+
+\node[term] (start) {Cancellation Request (Owner / Organizer / Event Cancel)};
+\node[proc, below=of start] (guard) {Block Non-Owner \texttt{admin}, Other Clubs, and Duplicate Cancellations};
+\node[proc, below=of guard] (calc) {Load \texttt{refund\_policy\_snapshot} \& Compute $R_{\text{amt}} \le A_{\text{paid}}$};
+\node[dec, below=of calc] (elig) {$A_{\text{paid}} > 0$ and\\$R_{\text{amt}} > 0$?};
+\node[proc, right=0.75cm of elig, text width=2.45cm, fill=gray!8] (noelig) {Set \texttt{refund\_status = 'not\_eligible'}, $R_{\text{amt}} = 0$};
+\node[proc, below=of elig, fill=blue!6] (api) {Call Razorpay \texttt{POST /v1/payments/:id/refund} (Cap $R_{\text{amt}}$)};
+\node[proc, below=of api] (stat) {Record \texttt{refunds} Ledger (\texttt{processing}/\texttt{successful}/\texttt{failed}) + Audit Log};
+\node[proc, below=of stat, fill=red!4] (rev) {Invalidate Ticket Hash (\texttt{cc\_cancelled\_...}) + Reconcile via Webhooks};
+\node[term, below=of rev] (wl) {If Confirmed Seat Freed $\rightarrow$ Promote Earliest Waitlisted Student};
+
+\draw[arr] (start) -- (guard);
+\draw[arr] (guard) -- (calc);
+\draw[arr] (calc) -- (elig);
+\draw[arr] (elig) -- node[above, font=\scriptsize] {No} (noelig);
+\draw[arr] (elig) -- node[right, font=\scriptsize] {Yes} (api);
+\draw[arr] (api) -- (stat);
+\draw[arr] (stat) -- (rev);
+\draw[arr] (noelig.south) |- (rev.east);
+\draw[arr] (rev) -- (wl);
+
+\end{tikzpicture}%
+}
+\caption{Policy-driven cancellation, snapshot refund calculation, Razorpay refund API execution, QR pass revocation, and waitlist promotion.}
+\label{fig:refund}
+\end{figure}

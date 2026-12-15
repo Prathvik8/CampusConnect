@@ -1,0 +1,81 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{jeny2022college}
+\citation{srivastava2023advance}
+\citation{sandhu1996rbac}
+\citation{sandhu1996rbac}
+\citation{ferraiolo2001rbac}
+\citation{jeny2022college}
+\citation{iso2015qr}
+\citation{nalintipwong2019qrclass}
+\citation{nuhi2020smart}
+\citation{srivastava2023advance}
+\citation{nist2015shs}
+\citation{kumar2020upi}
+\citation{jones2015jwt}
+\citation{krawczyk1997hmac,razorpay2026docs}
+\citation{postgres2026rls}
+\citation{owasp2026csv}
+\citation{brooke1996sus}
+\citation{jones2015jwt}
+\@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {II}Related Work and Comparative Analysis}{1}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {III}System Architecture, Roles, and Data Model}{1}{section.3}\protected@file@percent }
+\citation{postgres2026rls}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces High-level system architecture of CampusConnect deployed on Vercel with Next.js 16 App Router, Supabase PostgreSQL, Razorpay Payment Gateway, and Nodemailer notifications.}}{2}{figure.1}\protected@file@percent }
+\newlabel{fig:architecture}{{1}{2}{High-level system architecture of CampusConnect deployed on Vercel with Next.js 16 App Router, Supabase PostgreSQL, Razorpay Payment Gateway, and Nodemailer notifications}{figure.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Comparison Between Fragmented Workflows and CampusConnect}}{2}{table.1}\protected@file@percent }
+\newlabel{tab:comparison}{{I}{2}{Comparison Between Fragmented Workflows and CampusConnect}{table.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-A}}Edge Proxy, Fast Auth, Caching, and Origin Resolution}{2}{subsection.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-B}}Three-Role Isolation and Database Schema}{2}{subsection.3.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Three-role segregation architecture and cross-boundary isolation enforced across Next.js proxy middleware, server actions, and PostgreSQL RLS.}}{2}{figure.2}\protected@file@percent }
+\newlabel{fig:roles}{{2}{2}{Three-role segregation architecture and cross-boundary isolation enforced across Next.js proxy middleware, server actions, and PostgreSQL RLS}{figure.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {IV}Core Transactional and Security Workflows}{3}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-A}}Concurrency-Safe Registration, Deadlines, and Forms}{3}{subsection.4.1}\protected@file@percent }
+\newlabel{eq:capacity}{{1}{3}{Concurrency-Safe Registration, Deadlines, and Forms}{equation.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-B}}Automated Razorpay Verification and Webhooks}{3}{subsection.4.2}\protected@file@percent }
+\newlabel{eq:token}{{2}{3}{Automated Razorpay Verification and Webhooks}{equation.2}{}}
+\newlabel{eq:hmac}{{3}{3}{Automated Razorpay Verification and Webhooks}{equation.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces Event Refund Policy Configurations}}{3}{table.2}\protected@file@percent }
+\newlabel{tab:refund_policies}{{II}{3}{Event Refund Policy Configurations}{table.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-C}}Policy Snapshots and Automated Refunds}{3}{subsection.4.3}\protected@file@percent }
+\newlabel{eq:refund}{{4}{3}{Policy Snapshots and Automated Refunds}{equation.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-D}}Single-Use QR Check-In, Notifications, and Certificates}{3}{subsection.4.4}\protected@file@percent }
+\citation{brooke1996sus}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces PostgreSQL relational schema of CampusConnect across migrations \texttt  {001}--\texttt  {008} illustrating primary/foreign keys, uniqueness constraints, and Row Level Security protected tables.}}{4}{figure.3}\protected@file@percent }
+\newlabel{fig:er_diagram}{{3}{4}{PostgreSQL relational schema of CampusConnect across migrations \texttt {001}--\texttt {008} illustrating primary/foreign keys, uniqueness constraints, and Row Level Security protected tables}{figure.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Participant registration workflow showing deadline checks, serialized capacity checks, paid-event bypass prevention, waitlist queuing, and FIFO auto-promotion.}}{4}{figure.4}\protected@file@percent }
+\newlabel{fig:registration}{{4}{4}{Participant registration workflow showing deadline checks, serialized capacity checks, paid-event bypass prevention, waitlist queuing, and FIFO auto-promotion}{figure.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {V}Results, Scope Limitations, and Evaluation Plan}{4}{section.5}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces Post-Edit Automated Verification Summary}}{4}{table.3}\protected@file@percent }
+\newlabel{tab:verification}{{III}{4}{Post-Edit Automated Verification Summary}{table.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {VI}Conclusion and Future Enhancements}{4}{section.6}\protected@file@percent }
+\bibstyle{IEEEtran}
+\bibdata{references}
+\bibcite{jeny2022college}{1}
+\bibcite{srivastava2023advance}{2}
+\bibcite{sandhu1996rbac}{3}
+\bibcite{ferraiolo2001rbac}{4}
+\bibcite{iso2015qr}{5}
+\bibcite{nalintipwong2019qrclass}{6}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces End-to-end Razorpay payment creation, synchronous server-side verification, and asynchronous idempotent webhook reconciliation.}}{5}{figure.5}\protected@file@percent }
+\newlabel{fig:payment}{{5}{5}{End-to-end Razorpay payment creation, synchronous server-side verification, and asynchronous idempotent webhook reconciliation}{figure.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Policy-driven cancellation, snapshot refund calculation, Razorpay refund API execution, QR pass revocation, and waitlist promotion.}}{5}{figure.6}\protected@file@percent }
+\newlabel{fig:refund}{{6}{5}{Policy-driven cancellation, snapshot refund calculation, Razorpay refund API execution, QR pass revocation, and waitlist promotion}{figure.6}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces Planned Campus Evaluation Protocol (Unmeasured Targets)}}{5}{table.4}\protected@file@percent }
+\newlabel{tab:eval_protocol}{{IV}{5}{Planned Campus Evaluation Protocol (Unmeasured Targets)}{table.4}{}}
+\@writefile{toc}{\contentsline {section}{References}{5}{section*.1}\protected@file@percent }
+\bibcite{nuhi2020smart}{7}
+\bibcite{nist2015shs}{8}
+\bibcite{kumar2020upi}{9}
+\bibcite{jones2015jwt}{10}
+\bibcite{krawczyk1997hmac}{11}
+\bibcite{razorpay2026docs}{12}
+\bibcite{postgres2026rls}{13}
+\bibcite{owasp2026csv}{14}
+\bibcite{brooke1996sus}{15}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Cryptographic QR pass lifecycle from CSPRNG token hashing and multi-guard gate check-in to check-in-gated PDF certificate generation and verification.}}{6}{figure.7}\protected@file@percent }
+\newlabel{fig:checkin_cert}{{7}{6}{Cryptographic QR pass lifecycle from CSPRNG token hashing and multi-guard gate check-in to check-in-gated PDF certificate generation and verification}{figure.7}{}}
+\gdef \@abspage@last{6}

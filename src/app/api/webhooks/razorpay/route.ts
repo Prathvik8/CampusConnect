@@ -12,6 +12,7 @@ import {
 import { DEFAULT_REFUND_POLICY } from '@/lib/refundPolicyHelper';
 import { sendRegistrationConfirmationEmail } from '@/lib/email';
 import { formatDate } from '@/lib/utils';
+import { extractOriginFromRequest, resolveSiteUrl } from '@/lib/serverUrl';
 import { revalidatePath, revalidateTag } from 'next/cache';
 
 /**
@@ -193,7 +194,7 @@ export async function POST(req: NextRequest) {
           adminClient.auth.admin.getUserById(targetUserId),
         ]);
         const studentEmail = authUserRes.data?.user?.email;
-        const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+        const siteUrl = await resolveSiteUrl(extractOriginFromRequest(req));
         if (studentEmail && confirmedId) {
           await sendRegistrationConfirmationEmail({
             to: studentEmail,
