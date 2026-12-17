@@ -115,9 +115,9 @@ export async function updateClubProfileAction(formData: FormData): Promise<ClubP
   const syncedDesc =
     existingFinancials.upiDetails || existingFinancials.settlements.length > 0
       ? serializeClubFinancialsFallback(nextVisibleDesc, {
-          upi: existingFinancials.upiDetails,
-          settlements: existingFinancials.settlements,
-        })
+        upi: existingFinancials.upiDetails,
+        settlements: existingFinancials.settlements,
+      })
       : nextVisibleDesc;
 
   // 3. Attempt update with new columns (profile_photo_url, short_description, about_us)
@@ -143,9 +143,9 @@ export async function updateClubProfileAction(formData: FormData): Promise<ClubP
       const baseForProfile =
         existingFinancials.upiDetails || existingFinancials.settlements.length > 0
           ? serializeClubFinancialsFallback(nextVisibleDesc, {
-              upi: existingFinancials.upiDetails,
-              settlements: existingFinancials.settlements,
-            })
+            upi: existingFinancials.upiDetails,
+            settlements: existingFinancials.settlements,
+          })
           : nextVisibleDesc;
 
       const serializedDesc = serializeClubProfileFallback(
